@@ -60,6 +60,12 @@ jobs:
         run: node scripts/gostown/author-assets.mjs
       - name: Install dependencies
         run: npm ci
+      - name: Read the Gostown README and EULA text
+        run: |
+          for f in game-src/gostown/README.rtf game-src/gostown/EULA.rtf; do
+            echo "== $f"
+            sed -e 's/\\[a-zA-Z0-9]*//g' -e 's/[{}]//g' "$f" | head -120
+          done
       - name: Inspect the Gostown files before building
         run: |
           set -euo pipefail
