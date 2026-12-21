@@ -59,15 +59,20 @@ jobs:
           find game-src/gostown -maxdepth 3 -type f | sort | head -80
           test -f game-src/gostown/models/gta3.img
           ls game-src/gostown/data
+      - name: Author the minimal peds.ide and ped.ifp (our own files, not game data)
+        run: node scripts/gostown/author-assets.mjs
       - name: Install dependencies
         run: npm ci
       - name: Inspect the Gostown files before building
         run: |
           set -euo pipefail
-          npx tsx scripts/gostown/inspect-game.ts
+          npx tsx scripts/gostown/inspect-game.ts | tee /tmp/gostown-inspect.txt
           tail -5 game-src/gostown/data/gta.dat || true
       - name: Build the Gostown archives
         run: npm run build:game:gostown
+      - name: Print the Gostown inspection (always)
+        if: always()
+        run: cat /tmp/gostown-inspect.txt || true
       - name: Show the built manifest and chunks
         run: |
           set -euo pipefail
