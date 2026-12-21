@@ -33,11 +33,16 @@ export function chunkByHash<T extends { name: string; size: number }>(
 
     return buckets;
   };
-  const largest = (buckets: T[][]): number =>
-    Math.max(...buckets.map((bucket) => bucket.reduce((sum, entry) => sum + entry.size, 0)));
+  const sizeOf = (bucket: T[]): number => bucket.reduce((sum, entry) => sum + entry.size, 0);
   let count = chunkCount(total, targetBytes);
   let buckets = bucketsFor(count);
-  while (count < entries.length && largest(buckets) > maxBytes) {
+  for (;;) {
+    const overweight = buckets.filter((bucket) => sizeOf(bucket) > maxBytes);
+    // A bucket holding one oversized entry cannot be split by name — leave it for its own URL.
+    const unsplittable = overweight.every((bucket) => bucket.length === 1);
+    if (overweight.length === 0 || unsplittable || count >= entries.length) {
+      break;
+    }
     count = Math.min(entries.length, count + Math.max(1, Math.ceil(count / 4)));
     buckets = bucketsFor(count);
   }

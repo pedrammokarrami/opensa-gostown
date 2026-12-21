@@ -15,9 +15,9 @@ export function allChunks(manifest: Manifest): GroupChunk[] {
   return GROUP_NAMES.flatMap((group) => manifest.chunks[group].map((chunk) => ({ ...chunk, group })));
 }
 
-/** A chunk's absolute URL: its directory + file name. */
+/** A chunk's absolute URL: its own `url` when hosted elsewhere, else its directory + file name. */
 export function chunkUrl(dir: string, info: ChunkInfo): string {
-  return `${dir.replace(/\/+$/, '')}/${info.file}`;
+  return info.url || `${dir.replace(/\/+$/, '')}/${info.file}`;
 }
 
 /** Every chunk URL in the manifest (for invalidation diffing). */
@@ -62,16 +62,17 @@ function parseChunk(value: unknown, where: string): ChunkInfo {
   if (!isRecord(value)) {
     throw new Error(`manifest ${where} is not an object`);
   }
-  const { bytes, cached, entries, file, hash } = value;
+  const { bytes, cached, entries, file, hash, url } = value;
   if (
     typeof bytes !== 'number' ||
     typeof cached !== 'boolean' ||
     typeof entries !== 'number' ||
     typeof file !== 'string' ||
-    typeof hash !== 'string'
+    typeof hash !== 'string' ||
+    (url !== undefined && typeof url !== 'string')
   ) {
     throw new Error(`manifest ${where} has invalid fields`);
   }
 
-  return { bytes, cached, entries, file, hash };
+  return url ? { bytes, cached, entries, file, hash, url } : { bytes, cached, entries, file, hash };
 }

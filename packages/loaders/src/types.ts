@@ -69,6 +69,8 @@ export interface ChunkInfo {
   file: string;
   /** Content hash (also embedded in `file`) for integrity checks. */
   hash: string;
+  /** Absolute URL when the chunk is hosted elsewhere (e.g. an oversized chunk on raw GitHub). */
+  url?: string;
 }
 
 /** Per-chunk lifecycle status reported on the `chunk` event. */
