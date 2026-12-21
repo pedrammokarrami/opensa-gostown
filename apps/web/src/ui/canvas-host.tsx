@@ -86,9 +86,10 @@ import { DebugOverlay } from './debug/debug-overlay';
 import { Hud } from './hud/hud';
 import { loadFonts } from './hud/load-fonts';
 import { Overlay } from './hud/overlay';
+import { staticBase } from './static-base';
 
-// A build without VITE_STATIC_URL serves the archives from its own origin (no `undefined` in the URL).
-const BASE = (import.meta.env.VITE_STATIC_URL ?? '').replace(/\/+$/, '');
+// Build-time VITE_STATIC_URL, overridable with `?static=` / the saved `opensa.static-url`.
+const BASE = staticBase();
 
 const CELL_SIZE = 250; // streaming grid cell edge — shared by Config.streaming + the adapter
 const WORLD_READY_TIMEOUT_MS = 12000; // reveal the game even if grounding is delayed

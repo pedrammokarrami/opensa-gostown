@@ -11,9 +11,10 @@ import { GAME_CONFIG, type GameId } from '../../game-config';
 import { bootReducer, initialBootState } from './boot-machine';
 import { rotatingStatus, TEXTURE_STATUS, toPercent } from './boot-status';
 import { isDisclaimerAccepted, rememberDisclaimerAccepted } from './boot-storage';
+import { staticBase } from '../static-base';
 
-// A build without VITE_STATIC_URL serves the archives from its own origin (no `undefined` in the URL).
-const BASE = (import.meta.env.VITE_STATIC_URL ?? '').replace(/\/+$/, '');
+// Build-time VITE_STATIC_URL, overridable with `?static=` / the saved `opensa.static-url`.
+const BASE = staticBase();
 const NO_PROGRESS: ProgressSnapshot = { loadedBytes: 0, loadedChunks: 0, totalBytes: 0, totalChunks: 0 };
 const STATUS_INTERVAL_MS = 3600;
 

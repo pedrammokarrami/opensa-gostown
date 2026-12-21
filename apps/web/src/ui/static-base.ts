@@ -1,0 +1,21 @@
+/**
+ * Where the built game archives (`static/games/<game>-<version>/`) are served from.
+ *
+ * `VITE_STATIC_URL` is the build-time base. A `?static=` query parameter or a saved
+ * `opensa.static-url` value overrides it at runtime, so a page can point at the hosted
+ * chunks without rebuilding (e.g. when the archives live on a CDN). Empty ⇒ same origin.
+ */
+export function staticBase(): string {
+  let override = '';
+  try {
+    override = new URLSearchParams(window.location.search).get('static') || '';
+    if (!override && typeof localStorage !== 'undefined') {
+      override = localStorage.getItem('opensa.static-url') || '';
+    }
+  } catch {
+    override = '';
+  }
+  const base = override || import.meta.env.VITE_STATIC_URL || '';
+
+  return base.trim().replace(/\/+$/, '');
+}
