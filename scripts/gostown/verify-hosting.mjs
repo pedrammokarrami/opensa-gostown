@@ -65,7 +65,13 @@ if (manifest) {
   for (const [group, chunks] of Object.entries(manifest.chunks || {})) {
     evidence.manifest.groups[group] = chunks.length;
     for (const chunk of chunks) {
-      const record = await check(`${group}:${chunk.file}`, chunk.url || `${chunkBase}/${chunk.file}`, true);
+      const url = chunk.url || `${chunkBase}/${chunk.file}`;
+      let record = await check(`${group}:${chunk.file}`, url, true);
+      // A newly pushed jsDelivr branch fetches its files on demand; give it a few tries.
+      for (let attempt = 1; attempt <= 12 && record && record.status !== 200 && record.status !== 206; attempt += 1) {
+        await wait(4000);
+        record = await check(`${group}:${chunk.file} (retry ${attempt})`, url, true);
+      }
       if (!record || (record.status !== 200 && record.status !== 206)) {
         evidence.ok = false;
       } else if (!record.type.includes('zip') && !record.type.includes('octet-stream')) {
