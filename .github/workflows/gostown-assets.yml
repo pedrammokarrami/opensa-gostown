@@ -58,6 +58,11 @@ jobs:
           ls game-src/gostown/data
       - name: Install dependencies
         run: npm ci
+      - name: Inspect the Gostown files before building
+        run: |
+          set -euo pipefail
+          npx tsx scripts/gostown/inspect-game.ts
+          tail -5 game-src/gostown/data/gta.dat || true
       - name: Build the Gostown archives
         run: npm run build:game:gostown
       - name: Show the built manifest and chunks
