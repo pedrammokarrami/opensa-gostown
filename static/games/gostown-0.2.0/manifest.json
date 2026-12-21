@@ -1,0 +1,70 @@
+{
+  "chunks": {
+    "data": [
+      {
+        "bytes": 190978,
+        "cached": false,
+        "entries": 67,
+        "file": "data-ba4be531f30e.zip",
+        "hash": "ba4be531f30e",
+        "url": "https://raw.githubusercontent.com/pedrammokarrami/opensa-gostown/assets4/static/games/gostown-0.2.0/data-ba4be531f30e.zip"
+      }
+    ],
+    "models": [
+      {
+        "bytes": 13754487,
+        "cached": true,
+        "entries": 415,
+        "file": "models-fd5839690659.zip",
+        "hash": "fd5839690659",
+        "url": "https://raw.githubusercontent.com/pedrammokarrami/opensa-gostown/assets4/static/games/gostown-0.2.0/models-fd5839690659.zip"
+      },
+      {
+        "bytes": 13818505,
+        "cached": true,
+        "entries": 394,
+        "file": "models-b9079cc118b5.zip",
+        "hash": "b9079cc118b5",
+        "url": "https://raw.githubusercontent.com/pedrammokarrami/opensa-gostown/assets4/static/games/gostown-0.2.0/models-b9079cc118b5.zip"
+      },
+      {
+        "bytes": 13040369,
+        "cached": true,
+        "entries": 406,
+        "file": "models-5725b6d6fa25.zip",
+        "hash": "5725b6d6fa25",
+        "url": "https://raw.githubusercontent.com/pedrammokarrami/opensa-gostown/assets4/static/games/gostown-0.2.0/models-5725b6d6fa25.zip"
+      }
+    ],
+    "others": [
+      {
+        "bytes": 35658495,
+        "cached": true,
+        "entries": 235,
+        "file": "others-d4fb76e52bd7.zip",
+        "hash": "d4fb76e52bd7",
+        "url": "https://raw.githubusercontent.com/pedrammokarrami/opensa-gostown/assets4/static/games/gostown-0.2.0/others-d4fb76e52bd7.zip"
+      }
+    ],
+    "textures": [
+      {
+        "bytes": 56042652,
+        "cached": true,
+        "entries": 42,
+        "file": "textures-b3f99578438e.zip",
+        "hash": "b3f99578438e",
+        "url": "https://raw.githubusercontent.com/pedrammokarrami/opensa-gostown/assets4/static/games/gostown-0.2.0/textures-b3f99578438e.zip"
+      },
+      {
+        "bytes": 25126478,
+        "cached": true,
+        "entries": 51,
+        "file": "textures-cf7bb2afb3fe.zip",
+        "hash": "cf7bb2afb3fe",
+        "url": "https://raw.githubusercontent.com/pedrammokarrami/opensa-gostown/assets4/static/games/gostown-0.2.0/textures-cf7bb2afb3fe.zip"
+      }
+    ]
+  },
+  "game": "gostown",
+  "version": "gostown-0.2.0"
+}
