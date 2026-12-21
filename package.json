@@ -138,7 +138,7 @@
     "playwright": "1.60.0",
     "prettier": "3.8.3",
     "react-doctor": "0.1.6",
-    "release-it": "20.0.1",
+    "release-it": "21.3.0",
     "sirv": "3.0.2",
     "stylelint": "16.13.2",
     "stylelint-config-standard": "36.0.1",
