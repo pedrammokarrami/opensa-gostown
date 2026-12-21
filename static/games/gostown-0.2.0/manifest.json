@@ -1,0 +1,1023 @@
+{
+  "chunks": {
+    "data": [
+      {
+        "bytes": 190978,
+        "cached": false,
+        "entries": 67,
+        "file": "data-ba4be531f30e.zip",
+        "hash": "ba4be531f30e"
+      }
+    ],
+    "models": [
+      {
+        "bytes": 3277121,
+        "cached": true,
+        "entries": 112,
+        "file": "models-dfba8d93d328.zip",
+        "hash": "dfba8d93d328"
+      },
+      {
+        "bytes": 3082187,
+        "cached": true,
+        "entries": 101,
+        "file": "models-4f469774b620.zip",
+        "hash": "4f469774b620"
+      },
+      {
+        "bytes": 3422872,
+        "cached": true,
+        "entries": 96,
+        "file": "models-41d3689cca65.zip",
+        "hash": "41d3689cca65"
+      },
+      {
+        "bytes": 3520210,
+        "cached": true,
+        "entries": 105,
+        "file": "models-0f0a2b3f8a88.zip",
+        "hash": "0f0a2b3f8a88"
+      },
+      {
+        "bytes": 3710708,
+        "cached": true,
+        "entries": 87,
+        "file": "models-2908b01bd1e2.zip",
+        "hash": "2908b01bd1e2"
+      },
+      {
+        "bytes": 2471319,
+        "cached": true,
+        "entries": 91,
+        "file": "models-9696e81120ad.zip",
+        "hash": "9696e81120ad"
+      },
+      {
+        "bytes": 3585805,
+        "cached": true,
+        "entries": 102,
+        "file": "models-2340fe41c606.zip",
+        "hash": "2340fe41c606"
+      },
+      {
+        "bytes": 2542326,
+        "cached": true,
+        "entries": 101,
+        "file": "models-41c64e1a44d6.zip",
+        "hash": "41c64e1a44d6"
+      },
+      {
+        "bytes": 3235432,
+        "cached": true,
+        "entries": 109,
+        "file": "models-c9ba2438df99.zip",
+        "hash": "c9ba2438df99"
+      },
+      {
+        "bytes": 3371417,
+        "cached": true,
+        "entries": 96,
+        "file": "models-bfce2000bc7c.zip",
+        "hash": "bfce2000bc7c"
+      },
+      {
+        "bytes": 4483350,
+        "cached": true,
+        "entries": 105,
+        "file": "models-4c22f7316e78.zip",
+        "hash": "4c22f7316e78"
+      },
+      {
+        "bytes": 3910812,
+        "cached": true,
+        "entries": 110,
+        "file": "models-62e7c41091db.zip",
+        "hash": "62e7c41091db"
+      }
+    ],
+    "others": [
+      {
+        "bytes": 6623,
+        "cached": true,
+        "entries": 1,
+        "file": "others-0e28f12c19ce.zip",
+        "hash": "0e28f12c19ce"
+      },
+      {
+        "bytes": 52168,
+        "cached": true,
+        "entries": 1,
+        "file": "others-4a7f929000e7.zip",
+        "hash": "4a7f929000e7"
+      },
+      {
+        "bytes": 120687,
+        "cached": true,
+        "entries": 3,
+        "file": "others-07d2625a41bf.zip",
+        "hash": "07d2625a41bf"
+      },
+      {
+        "bytes": 141,
+        "cached": true,
+        "entries": 1,
+        "file": "others-6258c2d0ef9e.zip",
+        "hash": "6258c2d0ef9e"
+      },
+      {
+        "bytes": 140607,
+        "cached": true,
+        "entries": 4,
+        "file": "others-3db372888137.zip",
+        "hash": "3db372888137"
+      },
+      {
+        "bytes": 96476,
+        "cached": true,
+        "entries": 2,
+        "file": "others-43837767d1f5.zip",
+        "hash": "43837767d1f5"
+      },
+      {
+        "bytes": 130920,
+        "cached": true,
+        "entries": 7,
+        "file": "others-6600244ecfcd.zip",
+        "hash": "6600244ecfcd"
+      },
+      {
+        "bytes": 279006,
+        "cached": true,
+        "entries": 3,
+        "file": "others-9fee48dac8d2.zip",
+        "hash": "9fee48dac8d2"
+      },
+      {
+        "bytes": 10478,
+        "cached": true,
+        "entries": 4,
+        "file": "others-99486d605445.zip",
+        "hash": "99486d605445"
+      },
+      {
+        "bytes": 112138,
+        "cached": true,
+        "entries": 2,
+        "file": "others-e3ee4a9b1c94.zip",
+        "hash": "e3ee4a9b1c94"
+      },
+      {
+        "bytes": 25487765,
+        "cached": true,
+        "entries": 1,
+        "file": "others-984c08942057.zip",
+        "hash": "984c08942057",
+        "url": "https://raw.githubusercontent.com/pedrammokarrami/opensa-gostown/assets3/static/games/gostown-0.2.0/others-984c08942057.zip"
+      },
+      {
+        "bytes": 56006,
+        "cached": true,
+        "entries": 1,
+        "file": "others-0b1a33b894f4.zip",
+        "hash": "0b1a33b894f4"
+      },
+      {
+        "bytes": 8042,
+        "cached": true,
+        "entries": 1,
+        "file": "others-90092df21d13.zip",
+        "hash": "90092df21d13"
+      },
+      {
+        "bytes": 165919,
+        "cached": true,
+        "entries": 2,
+        "file": "others-a16fe6df0178.zip",
+        "hash": "a16fe6df0178"
+      },
+      {
+        "bytes": 202812,
+        "cached": true,
+        "entries": 3,
+        "file": "others-78b29e0a7b43.zip",
+        "hash": "78b29e0a7b43"
+      },
+      {
+        "bytes": 95457,
+        "cached": true,
+        "entries": 3,
+        "file": "others-a090bcec5701.zip",
+        "hash": "a090bcec5701"
+      },
+      {
+        "bytes": 6319,
+        "cached": true,
+        "entries": 2,
+        "file": "others-945e2052f641.zip",
+        "hash": "945e2052f641"
+      },
+      {
+        "bytes": 12324,
+        "cached": true,
+        "entries": 2,
+        "file": "others-0cb8d861d756.zip",
+        "hash": "0cb8d861d756"
+      },
+      {
+        "bytes": 41975,
+        "cached": true,
+        "entries": 2,
+        "file": "others-42f860748443.zip",
+        "hash": "42f860748443"
+      },
+      {
+        "bytes": 337360,
+        "cached": true,
+        "entries": 5,
+        "file": "others-1078a41594eb.zip",
+        "hash": "1078a41594eb"
+      },
+      {
+        "bytes": 6034,
+        "cached": true,
+        "entries": 1,
+        "file": "others-a562f974cb0a.zip",
+        "hash": "a562f974cb0a"
+      },
+      {
+        "bytes": 192986,
+        "cached": true,
+        "entries": 2,
+        "file": "others-ca4db62f8a5c.zip",
+        "hash": "ca4db62f8a5c"
+      },
+      {
+        "bytes": 165144,
+        "cached": true,
+        "entries": 5,
+        "file": "others-49a14a01590c.zip",
+        "hash": "49a14a01590c"
+      },
+      {
+        "bytes": 78368,
+        "cached": true,
+        "entries": 2,
+        "file": "others-715ecc16dd59.zip",
+        "hash": "715ecc16dd59"
+      },
+      {
+        "bytes": 6954,
+        "cached": true,
+        "entries": 2,
+        "file": "others-667e02776f80.zip",
+        "hash": "667e02776f80"
+      },
+      {
+        "bytes": 159535,
+        "cached": true,
+        "entries": 4,
+        "file": "others-72ecdd413a62.zip",
+        "hash": "72ecdd413a62"
+      },
+      {
+        "bytes": 141,
+        "cached": true,
+        "entries": 1,
+        "file": "others-0c3a39226db6.zip",
+        "hash": "0c3a39226db6"
+      },
+      {
+        "bytes": 113881,
+        "cached": true,
+        "entries": 2,
+        "file": "others-7735d939b8b6.zip",
+        "hash": "7735d939b8b6"
+      },
+      {
+        "bytes": 19693,
+        "cached": true,
+        "entries": 3,
+        "file": "others-59b143a9f0d1.zip",
+        "hash": "59b143a9f0d1"
+      },
+      {
+        "bytes": 31640,
+        "cached": true,
+        "entries": 3,
+        "file": "others-4a563b4d215f.zip",
+        "hash": "4a563b4d215f"
+      },
+      {
+        "bytes": 441818,
+        "cached": true,
+        "entries": 2,
+        "file": "others-f53abc6c297e.zip",
+        "hash": "f53abc6c297e"
+      },
+      {
+        "bytes": 8461,
+        "cached": true,
+        "entries": 1,
+        "file": "others-fafb5776f4a1.zip",
+        "hash": "fafb5776f4a1"
+      },
+      {
+        "bytes": 25055,
+        "cached": true,
+        "entries": 4,
+        "file": "others-9d53de85c888.zip",
+        "hash": "9d53de85c888"
+      },
+      {
+        "bytes": 52122,
+        "cached": true,
+        "entries": 2,
+        "file": "others-377a5d6e4d0c.zip",
+        "hash": "377a5d6e4d0c"
+      },
+      {
+        "bytes": 141,
+        "cached": true,
+        "entries": 1,
+        "file": "others-033d9362c74e.zip",
+        "hash": "033d9362c74e"
+      },
+      {
+        "bytes": 106962,
+        "cached": true,
+        "entries": 1,
+        "file": "others-58662300338b.zip",
+        "hash": "58662300338b"
+      },
+      {
+        "bytes": 7025,
+        "cached": true,
+        "entries": 3,
+        "file": "others-c5a7f82b2c9c.zip",
+        "hash": "c5a7f82b2c9c"
+      },
+      {
+        "bytes": 141,
+        "cached": true,
+        "entries": 1,
+        "file": "others-6fe1bfa4a86b.zip",
+        "hash": "6fe1bfa4a86b"
+      },
+      {
+        "bytes": 23571,
+        "cached": true,
+        "entries": 1,
+        "file": "others-a33fd3294a93.zip",
+        "hash": "a33fd3294a93"
+      },
+      {
+        "bytes": 6900,
+        "cached": true,
+        "entries": 2,
+        "file": "others-4e9ab41a588c.zip",
+        "hash": "4e9ab41a588c"
+      },
+      {
+        "bytes": 46832,
+        "cached": true,
+        "entries": 1,
+        "file": "others-538d6400c769.zip",
+        "hash": "538d6400c769"
+      },
+      {
+        "bytes": 12682,
+        "cached": true,
+        "entries": 1,
+        "file": "others-d0dc4c1c108f.zip",
+        "hash": "d0dc4c1c108f"
+      },
+      {
+        "bytes": 149936,
+        "cached": true,
+        "entries": 3,
+        "file": "others-1bd39d4329fb.zip",
+        "hash": "1bd39d4329fb"
+      },
+      {
+        "bytes": 79980,
+        "cached": true,
+        "entries": 2,
+        "file": "others-4bc28a86e18e.zip",
+        "hash": "4bc28a86e18e"
+      },
+      {
+        "bytes": 40836,
+        "cached": true,
+        "entries": 3,
+        "file": "others-1850743f550c.zip",
+        "hash": "1850743f550c"
+      },
+      {
+        "bytes": 15414,
+        "cached": true,
+        "entries": 2,
+        "file": "others-242a59cc31cc.zip",
+        "hash": "242a59cc31cc"
+      },
+      {
+        "bytes": 7674,
+        "cached": true,
+        "entries": 1,
+        "file": "others-25ae8d40f3ed.zip",
+        "hash": "25ae8d40f3ed"
+      },
+      {
+        "bytes": 44600,
+        "cached": true,
+        "entries": 2,
+        "file": "others-5ab55b815d4c.zip",
+        "hash": "5ab55b815d4c"
+      },
+      {
+        "bytes": 114622,
+        "cached": true,
+        "entries": 1,
+        "file": "others-f922b130a2ca.zip",
+        "hash": "f922b130a2ca"
+      },
+      {
+        "bytes": 17488,
+        "cached": true,
+        "entries": 2,
+        "file": "others-6cc1b2ddfed9.zip",
+        "hash": "6cc1b2ddfed9"
+      },
+      {
+        "bytes": 16054,
+        "cached": true,
+        "entries": 3,
+        "file": "others-c75f68dfb0f7.zip",
+        "hash": "c75f68dfb0f7"
+      },
+      {
+        "bytes": 19710,
+        "cached": true,
+        "entries": 3,
+        "file": "others-75e7440ae3f4.zip",
+        "hash": "75e7440ae3f4"
+      },
+      {
+        "bytes": 33008,
+        "cached": true,
+        "entries": 1,
+        "file": "others-c1c95bcb11e2.zip",
+        "hash": "c1c95bcb11e2"
+      },
+      {
+        "bytes": 141,
+        "cached": true,
+        "entries": 1,
+        "file": "others-83bf1ce019da.zip",
+        "hash": "83bf1ce019da"
+      },
+      {
+        "bytes": 57235,
+        "cached": true,
+        "entries": 2,
+        "file": "others-596b6153a400.zip",
+        "hash": "596b6153a400"
+      },
+      {
+        "bytes": 39248,
+        "cached": true,
+        "entries": 1,
+        "file": "others-565f47148e26.zip",
+        "hash": "565f47148e26"
+      },
+      {
+        "bytes": 79050,
+        "cached": true,
+        "entries": 1,
+        "file": "others-47161c5c2cb1.zip",
+        "hash": "47161c5c2cb1"
+      },
+      {
+        "bytes": 24366,
+        "cached": true,
+        "entries": 2,
+        "file": "others-64b4e866dc44.zip",
+        "hash": "64b4e866dc44"
+      },
+      {
+        "bytes": 63299,
+        "cached": true,
+        "entries": 1,
+        "file": "others-db90ff26f505.zip",
+        "hash": "db90ff26f505"
+      },
+      {
+        "bytes": 148050,
+        "cached": true,
+        "entries": 1,
+        "file": "others-ce003e5bb571.zip",
+        "hash": "ce003e5bb571"
+      },
+      {
+        "bytes": 6622,
+        "cached": true,
+        "entries": 2,
+        "file": "others-4f71bd2798a8.zip",
+        "hash": "4f71bd2798a8"
+      },
+      {
+        "bytes": 62643,
+        "cached": true,
+        "entries": 3,
+        "file": "others-1eacd22371fb.zip",
+        "hash": "1eacd22371fb"
+      },
+      {
+        "bytes": 7378,
+        "cached": true,
+        "entries": 2,
+        "file": "others-310c90505e0f.zip",
+        "hash": "310c90505e0f"
+      },
+      {
+        "bytes": 186343,
+        "cached": true,
+        "entries": 2,
+        "file": "others-2faaf3104d51.zip",
+        "hash": "2faaf3104d51"
+      },
+      {
+        "bytes": 108357,
+        "cached": true,
+        "entries": 1,
+        "file": "others-77260567ab06.zip",
+        "hash": "77260567ab06"
+      },
+      {
+        "bytes": 25508,
+        "cached": true,
+        "entries": 1,
+        "file": "others-8e238cf975f0.zip",
+        "hash": "8e238cf975f0"
+      },
+      {
+        "bytes": 14074,
+        "cached": true,
+        "entries": 1,
+        "file": "others-e7651529e42f.zip",
+        "hash": "e7651529e42f"
+      },
+      {
+        "bytes": 45392,
+        "cached": true,
+        "entries": 2,
+        "file": "others-30233f96f721.zip",
+        "hash": "30233f96f721"
+      },
+      {
+        "bytes": 141,
+        "cached": true,
+        "entries": 1,
+        "file": "others-0cc57b72874b.zip",
+        "hash": "0cc57b72874b"
+      },
+      {
+        "bytes": 1982,
+        "cached": true,
+        "entries": 2,
+        "file": "others-5e68ee174b62.zip",
+        "hash": "5e68ee174b62"
+      },
+      {
+        "bytes": 102171,
+        "cached": true,
+        "entries": 2,
+        "file": "others-e3afbd5bdb58.zip",
+        "hash": "e3afbd5bdb58"
+      },
+      {
+        "bytes": 72802,
+        "cached": true,
+        "entries": 3,
+        "file": "others-5a5fc3cd8886.zip",
+        "hash": "5a5fc3cd8886"
+      },
+      {
+        "bytes": 181231,
+        "cached": true,
+        "entries": 2,
+        "file": "others-d233bd6aea6a.zip",
+        "hash": "d233bd6aea6a"
+      },
+      {
+        "bytes": 73177,
+        "cached": true,
+        "entries": 2,
+        "file": "others-48b7eb5a54f0.zip",
+        "hash": "48b7eb5a54f0"
+      },
+      {
+        "bytes": 35819,
+        "cached": true,
+        "entries": 1,
+        "file": "others-ba8b4941d820.zip",
+        "hash": "ba8b4941d820"
+      },
+      {
+        "bytes": 36086,
+        "cached": true,
+        "entries": 1,
+        "file": "others-19eacc23bae4.zip",
+        "hash": "19eacc23bae4"
+      },
+      {
+        "bytes": 70879,
+        "cached": true,
+        "entries": 1,
+        "file": "others-35793b87893d.zip",
+        "hash": "35793b87893d"
+      },
+      {
+        "bytes": 55074,
+        "cached": true,
+        "entries": 3,
+        "file": "others-666549d3a003.zip",
+        "hash": "666549d3a003"
+      },
+      {
+        "bytes": 94363,
+        "cached": true,
+        "entries": 3,
+        "file": "others-1d1d9d8c26ba.zip",
+        "hash": "1d1d9d8c26ba"
+      },
+      {
+        "bytes": 34477,
+        "cached": true,
+        "entries": 1,
+        "file": "others-2cc6bd552d6a.zip",
+        "hash": "2cc6bd552d6a"
+      },
+      {
+        "bytes": 76237,
+        "cached": true,
+        "entries": 2,
+        "file": "others-1b00c518826c.zip",
+        "hash": "1b00c518826c"
+      },
+      {
+        "bytes": 17235,
+        "cached": true,
+        "entries": 2,
+        "file": "others-477021eeea56.zip",
+        "hash": "477021eeea56"
+      },
+      {
+        "bytes": 383129,
+        "cached": true,
+        "entries": 1,
+        "file": "others-e9d31fbdabd1.zip",
+        "hash": "e9d31fbdabd1"
+      },
+      {
+        "bytes": 64692,
+        "cached": true,
+        "entries": 2,
+        "file": "others-92a86f6011d5.zip",
+        "hash": "92a86f6011d5"
+      },
+      {
+        "bytes": 6786,
+        "cached": true,
+        "entries": 1,
+        "file": "others-2a2d1dcbf4c8.zip",
+        "hash": "2a2d1dcbf4c8"
+      },
+      {
+        "bytes": 15498,
+        "cached": true,
+        "entries": 1,
+        "file": "others-2e8dc14d0470.zip",
+        "hash": "2e8dc14d0470"
+      },
+      {
+        "bytes": 46818,
+        "cached": true,
+        "entries": 1,
+        "file": "others-b651ffa92f1c.zip",
+        "hash": "b651ffa92f1c"
+      },
+      {
+        "bytes": 63591,
+        "cached": true,
+        "entries": 1,
+        "file": "others-3733b72a55f6.zip",
+        "hash": "3733b72a55f6"
+      },
+      {
+        "bytes": 31472,
+        "cached": true,
+        "entries": 2,
+        "file": "others-862d52296eb2.zip",
+        "hash": "862d52296eb2"
+      },
+      {
+        "bytes": 23611,
+        "cached": true,
+        "entries": 2,
+        "file": "others-ed9b08039076.zip",
+        "hash": "ed9b08039076"
+      },
+      {
+        "bytes": 3404,
+        "cached": true,
+        "entries": 1,
+        "file": "others-851abd4ec7d0.zip",
+        "hash": "851abd4ec7d0"
+      },
+      {
+        "bytes": 143056,
+        "cached": true,
+        "entries": 3,
+        "file": "others-daa8dc761a80.zip",
+        "hash": "daa8dc761a80"
+      },
+      {
+        "bytes": 1634807,
+        "cached": true,
+        "entries": 2,
+        "file": "others-3db2295875bf.zip",
+        "hash": "3db2295875bf"
+      },
+      {
+        "bytes": 738426,
+        "cached": true,
+        "entries": 3,
+        "file": "others-1800d855e56f.zip",
+        "hash": "1800d855e56f"
+      },
+      {
+        "bytes": 615,
+        "cached": true,
+        "entries": 1,
+        "file": "others-5f8bd398318d.zip",
+        "hash": "5f8bd398318d"
+      },
+      {
+        "bytes": 92349,
+        "cached": true,
+        "entries": 3,
+        "file": "others-a73c6dddfa77.zip",
+        "hash": "a73c6dddfa77"
+      },
+      {
+        "bytes": 70835,
+        "cached": true,
+        "entries": 1,
+        "file": "others-5e514423f427.zip",
+        "hash": "5e514423f427"
+      },
+      {
+        "bytes": 233841,
+        "cached": true,
+        "entries": 4,
+        "file": "others-e09826005bbe.zip",
+        "hash": "e09826005bbe"
+      },
+      {
+        "bytes": 90827,
+        "cached": true,
+        "entries": 2,
+        "file": "others-cc3c2090c616.zip",
+        "hash": "cc3c2090c616"
+      },
+      {
+        "bytes": 8979,
+        "cached": true,
+        "entries": 2,
+        "file": "others-76887719731e.zip",
+        "hash": "76887719731e"
+      },
+      {
+        "bytes": 8408,
+        "cached": true,
+        "entries": 2,
+        "file": "others-22a8345b159d.zip",
+        "hash": "22a8345b159d"
+      },
+      {
+        "bytes": 6972,
+        "cached": true,
+        "entries": 1,
+        "file": "others-578517737e1b.zip",
+        "hash": "578517737e1b"
+      },
+      {
+        "bytes": 5303,
+        "cached": true,
+        "entries": 2,
+        "file": "others-9dbee1aa0c11.zip",
+        "hash": "9dbee1aa0c11"
+      },
+      {
+        "bytes": 13686,
+        "cached": true,
+        "entries": 2,
+        "file": "others-c9960f8c4b1e.zip",
+        "hash": "c9960f8c4b1e"
+      },
+      {
+        "bytes": 29844,
+        "cached": true,
+        "entries": 3,
+        "file": "others-5685f101dc58.zip",
+        "hash": "5685f101dc58"
+      },
+      {
+        "bytes": 47263,
+        "cached": true,
+        "entries": 1,
+        "file": "others-5f069fb56f7e.zip",
+        "hash": "5f069fb56f7e"
+      },
+      {
+        "bytes": 205209,
+        "cached": true,
+        "entries": 2,
+        "file": "others-073adf7871f8.zip",
+        "hash": "073adf7871f8"
+      },
+      {
+        "bytes": 26332,
+        "cached": true,
+        "entries": 1,
+        "file": "others-8dba7e5c0631.zip",
+        "hash": "8dba7e5c0631"
+      },
+      {
+        "bytes": 36611,
+        "cached": true,
+        "entries": 2,
+        "file": "others-2f1c19d3e615.zip",
+        "hash": "2f1c19d3e615"
+      },
+      {
+        "bytes": 27375,
+        "cached": true,
+        "entries": 2,
+        "file": "others-ca939a3fbc6b.zip",
+        "hash": "ca939a3fbc6b"
+      },
+      {
+        "bytes": 60574,
+        "cached": true,
+        "entries": 2,
+        "file": "others-a04f8833312f.zip",
+        "hash": "a04f8833312f"
+      },
+      {
+        "bytes": 56972,
+        "cached": true,
+        "entries": 3,
+        "file": "others-1ad964a74b9c.zip",
+        "hash": "1ad964a74b9c"
+      },
+      {
+        "bytes": 114359,
+        "cached": true,
+        "entries": 3,
+        "file": "others-20fb037e3ae1.zip",
+        "hash": "20fb037e3ae1"
+      },
+      {
+        "bytes": 56734,
+        "cached": true,
+        "entries": 2,
+        "file": "others-4d3aff4fc708.zip",
+        "hash": "4d3aff4fc708"
+      },
+      {
+        "bytes": 5767,
+        "cached": true,
+        "entries": 1,
+        "file": "others-aa6b897f01c6.zip",
+        "hash": "aa6b897f01c6"
+      },
+      {
+        "bytes": 72402,
+        "cached": true,
+        "entries": 2,
+        "file": "others-9d4724aa2637.zip",
+        "hash": "9d4724aa2637"
+      },
+      {
+        "bytes": 102112,
+        "cached": true,
+        "entries": 1,
+        "file": "others-d781500afd42.zip",
+        "hash": "d781500afd42"
+      },
+      {
+        "bytes": 4399,
+        "cached": true,
+        "entries": 3,
+        "file": "others-2aaac7ab9b94.zip",
+        "hash": "2aaac7ab9b94"
+      }
+    ],
+    "textures": [
+      {
+        "bytes": 6982820,
+        "cached": true,
+        "entries": 7,
+        "file": "textures-789c76d3cd15.zip",
+        "hash": "789c76d3cd15"
+      },
+      {
+        "bytes": 1510886,
+        "cached": true,
+        "entries": 4,
+        "file": "textures-5506abf07b36.zip",
+        "hash": "5506abf07b36"
+      },
+      {
+        "bytes": 17637306,
+        "cached": true,
+        "entries": 6,
+        "file": "textures-004ef83dc0fc.zip",
+        "hash": "004ef83dc0fc"
+      },
+      {
+        "bytes": 3160398,
+        "cached": true,
+        "entries": 3,
+        "file": "textures-8eca39e7a1fb.zip",
+        "hash": "8eca39e7a1fb"
+      },
+      {
+        "bytes": 4524676,
+        "cached": true,
+        "entries": 6,
+        "file": "textures-1ba54b261cf9.zip",
+        "hash": "1ba54b261cf9"
+      },
+      {
+        "bytes": 6498938,
+        "cached": true,
+        "entries": 6,
+        "file": "textures-f94d59d1b25f.zip",
+        "hash": "f94d59d1b25f"
+      },
+      {
+        "bytes": 3785522,
+        "cached": true,
+        "entries": 8,
+        "file": "textures-05d97ca81a64.zip",
+        "hash": "05d97ca81a64"
+      },
+      {
+        "bytes": 5993514,
+        "cached": true,
+        "entries": 10,
+        "file": "textures-9b361f41726b.zip",
+        "hash": "9b361f41726b"
+      },
+      {
+        "bytes": 3748476,
+        "cached": true,
+        "entries": 9,
+        "file": "textures-d80edb73b474.zip",
+        "hash": "d80edb73b474"
+      },
+      {
+        "bytes": 10357616,
+        "cached": true,
+        "entries": 4,
+        "file": "textures-8722cc998666.zip",
+        "hash": "8722cc998666"
+      },
+      {
+        "bytes": 10814278,
+        "cached": true,
+        "entries": 11,
+        "file": "textures-cb60f420dd12.zip",
+        "hash": "cb60f420dd12"
+      },
+      {
+        "bytes": 2992636,
+        "cached": true,
+        "entries": 9,
+        "file": "textures-89e6a59e21fe.zip",
+        "hash": "89e6a59e21fe"
+      },
+      {
+        "bytes": 3162306,
+        "cached": true,
+        "entries": 10,
+        "file": "textures-ea70ba10f3c6.zip",
+        "hash": "ea70ba10f3c6"
+      }
+    ]
+  },
+  "game": "gostown",
+  "version": "gostown-0.2.0"
+}
