@@ -1,9 +1,9 @@
 name: gostown assets
 
 # Build the public Gostown Paradise chunks from its Internet Archive installer and
-# publish them as a GitHub Release (a stable public URL). The manifest and every
-# chunk are then fetched over HTTP to verify JSON MIME, CORS, Range and sizes.
-# Nothing is committed to the repository; the game files are never uploaded.
+# publish them (with the manifest) to the `assets` branch, served by jsDelivr with
+# JSON MIME and CORS. Every chunk is then fetched over HTTP to verify it.
+# Nothing is committed to the main branch; the game files are never uploaded.
 on:
   push:
     branches: ['fix/gta-sa-opensa-static-base']
@@ -17,7 +17,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: gostown-release
+  group: gostown-assets
   cancel-in-progress: false
 jobs:
   build:
@@ -86,22 +86,19 @@ jobs:
         if: always()
         run: |
           node -e "const m=require('./static/games/gostown-0.2.0/manifest.json'); for (const [g,cs] of Object.entries(m.chunks)) console.log(g, cs.length, 'chunk(s),', cs.reduce((s,c)=>s+c.bytes,0), 'bytes:', cs.map(c=>c.file).join(' '));"
-      - name: Publish the chunks as a GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Publish the chunks to the assets branch (jsDelivr)
         run: |
           set -euo pipefail
-          TAG="gostown-0.2.0"
-          gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
-            --title "Gostown Paradise $TAG chunks" \
-            --notes "Built from the public Gostown Paradise installer on the Internet Archive; no game files are committed to the repository."
-          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
-            static/games/gostown-0.2.0/manifest.json static/games/gostown-0.2.0/*.zip
-      - name: Verify the release manifest and every chunk over HTTP
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan assets
+          git add -f static/games/gostown-0.2.0
+          git commit -m "assets: Gostown Paradise 0.2.0 chunks"
+          git push origin HEAD:assets --force
+      - name: Verify the jsDelivr manifest and every chunk over HTTP
         run: |
           set -euo pipefail
-          node scripts/gostown/verify-hosting.mjs "https://github.com/${GITHUB_REPOSITORY}/releases/download/gostown-0.2.0/manifest.json" | tee /tmp/hosting-evidence.txt
+          node scripts/gostown/verify-hosting.mjs "https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@assets/static/games/gostown-0.2.0/manifest.json" | tee /tmp/hosting-evidence.txt
       - name: Keep the hosting evidence
         if: always()
         uses: actions/upload-artifact@v4

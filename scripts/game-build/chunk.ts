@@ -8,8 +8,8 @@
  * A greedy fill of a sorted list would shift every boundary on a single insert and bust the cache.
  */
 
-/** Target chunk size: ~50MB downloaded per chunk. */
-export const TARGET_CHUNK_BYTES = 50 * 1024 * 1024;
+/** Target chunk size: ~15MB downloaded per chunk (under jsDelivr's 20MB file limit). */
+export const TARGET_CHUNK_BYTES = 15 * 1024 * 1024;
 
 /**
  * Group entries into `chunkCount(total)` buckets by `fnv1a(name) % N`, dropping empty buckets.

@@ -21,7 +21,10 @@ const wait = (ms) => new Promise((resolvePromise) => setTimeout(resolvePromise, 
 async function check(name, url, range = false) {
   try {
     const response = await fetch(url, {
-      headers: range ? { range: 'bytes=0-1023' } : {},
+      headers: {
+        origin: 'https://opensa-ipqs--preview.freemilk.app',
+        ...(range ? { range: 'bytes=0-1023' } : {}),
+      },
       redirect: 'follow',
     });
     const record = {
@@ -44,7 +47,7 @@ async function check(name, url, range = false) {
 }
 
 let manifest = null;
-for (let attempt = 1; attempt <= 6 && !manifest; attempt += 1) {
+for (let attempt = 1; attempt <= 20 && !manifest; attempt += 1) {
   const record = await check(`manifest#${attempt}`, manifestUrl);
   if (record?.status === 200) {
     try {
@@ -72,8 +75,9 @@ if (manifest) {
         evidence.ok = false;
         evidence.errors.push(`no CORS header on ${chunk.file}`);
       }
-      if (record && record.length && Number(record.length) !== chunk.bytes) {
-        evidence.errors.push(`size mismatch ${chunk.file}: header ${record.length}, manifest ${chunk.bytes}`);
+      const total = record?.range ? Number(record.range.split('/')[1]) : Number(record?.length || 0);
+      if (record && total && total !== chunk.bytes) {
+        evidence.errors.push(`size mismatch ${chunk.file}: ${total}, manifest ${chunk.bytes}`);
       }
     }
   }
