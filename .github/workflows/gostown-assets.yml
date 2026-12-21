@@ -1,0 +1,42 @@
+name: gostown asset inspection
+
+# Download the public Gostown Paradise installer from the Internet Archive and
+# list what it installs — no game file is committed or redistributed here.
+on:
+  push:
+    branches: ['fix/gta-sa-opensa-static-base']
+    paths: ['.github/workflows/gostown-assets.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download the Gostown Paradise installer
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o /tmp/gphq.exe "https://archive.org/download/gphq-0.053/GPHQ_0.066c.exe"
+          ls -l /tmp/gphq.exe
+          md5sum /tmp/gphq.exe
+      - name: Identify it and list its contents
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full
+          file /tmp/gphq.exe
+          7z l /tmp/gphq.exe | tee /tmp/gphq-list.txt || true
+          head -300 /tmp/gphq-list.txt
+      - name: Keep the listing
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gphq-list
+          path: /tmp/gphq-list.txt
+          if-no-files-found: warn
+          retention-days: 14
