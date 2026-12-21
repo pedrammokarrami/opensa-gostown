@@ -75,7 +75,7 @@ jobs:
         run: npm run build:game:gostown
       - name: Point every chunk at its raw GitHub URL
         run: |
-          node -e "const fs=require('fs'); const p='static/games/gostown-0.2.0/manifest.json'; const m=JSON.parse(fs.readFileSync(p,'utf8')); const base='https://raw.githubusercontent.com/'+process.env.GITHUB_REPOSITORY+'/assets4/static/games/gostown-0.2.0/'; let n=0; for (const cs of Object.values(m.chunks)) for (const c of cs) { c.url=base+c.file; n++; } fs.writeFileSync(p, JSON.stringify(m,null,2)); console.log('chunks on raw:', n);"
+          node -e "const fs=require('fs'); const p='static/games/gostown-0.2.0/manifest.json'; const m=JSON.parse(fs.readFileSync(p,'utf8')); const base='https://raw.githubusercontent.com/'+process.env.GITHUB_REPOSITORY+'/assets5/static/games/gostown-0.2.0/'; let n=0; for (const cs of Object.values(m.chunks)) for (const c of cs) { c.url=base+c.file; n++; } fs.writeFileSync(p, JSON.stringify(m,null,2)); console.log('chunks on raw:', n);"
       - name: Print the Gostown inspection (always)
         if: always()
         run: cat /tmp/gostown-inspect.txt || true
@@ -100,15 +100,15 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan assets4
+          git checkout --orphan assets5
           git reset
           git add -f static/games/gostown-0.2.0
           git commit --no-verify -m "chore: publish gostown paradise 0.2.0 chunks"
-          git push --no-verify origin HEAD:assets4 --force
+          git push --no-verify origin HEAD:assets5 --force
       - name: Verify the jsDelivr manifest and every chunk over HTTP
         run: |
           set -euo pipefail
-          node scripts/gostown/verify-hosting.mjs "https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@assets4/static/games/gostown-0.2.0/manifest.json" | tee /tmp/hosting-evidence.txt
+          node scripts/gostown/verify-hosting.mjs "https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@assets5/static/games/gostown-0.2.0/manifest.json" | tee /tmp/hosting-evidence.txt
       - name: Keep the hosting evidence
         if: always()
         uses: actions/upload-artifact@v4
