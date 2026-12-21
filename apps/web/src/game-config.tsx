@@ -70,6 +70,11 @@ export type GameId = 'gostown' | 'original' | 'original-extend';
 export const GAME_CONFIG: Record<GameId, GameConfig> = {
   gostown: {
     assetLoader: 'fetch',
+    // The Gostown chunks are built locally (`npm run build:game:gostown`) and hosted at
+    // `VITE_STATIC_URL`; without a hosted base its manifest would 404, so the menu says so instead.
+    disable: !import.meta.env.VITE_STATIC_URL,
+    disabledNote:
+      'Needs the built Gostown archives at VITE_STATIC_URL — the old opensa.cc host closed, so they are not online.',
     disclaimer: (
       <>
         <p>
@@ -126,7 +131,7 @@ export const GAME_CONFIG: Record<GameId, GameConfig> = {
           <strong>GTA: San Andreas</strong> assets can&rsquo;t be shipped — play from your own legitimate copy. Select
           your installed game folder; nothing is uploaded, files are read locally in your browser.
         </p>
-        <p>Analytics only count visitors.</p>
+        <p>Analytics only count visitors. The folder picker needs Chrome on desktop or Android (Safari does not provide it).</p>
       </>
     ),
     label: 'Run San Andreas [local only]',

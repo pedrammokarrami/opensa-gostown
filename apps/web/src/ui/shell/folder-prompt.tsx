@@ -22,6 +22,12 @@ export function FolderPrompt({ detail, disclaimer, onChoose }: FolderPromptProps
         Andreas. Select your installed game folder to continue — nothing is uploaded; the files are read locally in your
         browser.
       </p>
+      {typeof window.showDirectoryPicker !== 'function' ? (
+        <p className="sa-menu__note">
+          This browser has no folder picker (Safari) — open this page in Chrome on desktop or Android to choose your
+          folder.
+        </p>
+      ) : null}
       <button className="sa-menu__item" onClick={onChoose} type="button">
         Choose game folder
       </button>
