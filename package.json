@@ -134,7 +134,7 @@
     "jsdom": "29.1.1",
     "knip": "6.13.1",
     "lint-staged": "17.0.4",
-    "nx": "23.0.1",
+    "nx": "23.2.1",
     "playwright": "1.60.0",
     "prettier": "3.8.3",
     "react-doctor": "0.1.6",
