@@ -1,42 +1,100 @@
-name: gostown asset inspection
+name: gostown assets
 
-# Download the public Gostown Paradise installer from the Internet Archive and
-# list what it installs — no game file is committed or redistributed here.
+# Build the public Gostown Paradise chunks from its Internet Archive installer and
+# host them on GitHub Pages (JSON MIME, CORS, Range) so the OpenSA fetch demo can
+# run on Safari iOS without local files. Nothing is committed to the repository.
 on:
   push:
     branches: ['fix/gta-sa-opensa-static-base']
-    paths: ['.github/workflows/gostown-assets.yml']
+    paths:
+      - '.github/workflows/gostown-assets.yml'
+      - 'scripts/gostown/**'
   workflow_dispatch:
 permissions:
   contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: gostown-pages
+  cancel-in-progress: false
 jobs:
-  inspect:
+  build:
+    name: Build Gostown chunks
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - name: Download the Gostown Paradise installer
         run: |
           set -euo pipefail
           curl -fL --retry 3 -o /tmp/gphq.exe "https://archive.org/download/gphq-0.053/GPHQ_0.066c.exe"
-          ls -l /tmp/gphq.exe
           md5sum /tmp/gphq.exe
-      - name: Identify it and list its contents
+      - name: Extract it into game-src/gostown
         run: |
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y p7zip-full
-          file /tmp/gphq.exe
-          7z l /tmp/gphq.exe | tee /tmp/gphq-list.txt || true
-          head -300 /tmp/gphq-list.txt
-      - name: Keep the listing
+          mkdir -p game-src/gostown
+          7z x -y -ogame-src/gostown /tmp/gphq.exe > /tmp/gphq-extract.log
+          find game-src/gostown -maxdepth 3 -type f | sort | head -80
+          test -f game-src/gostown/models/gta3.img
+      - name: Install dependencies
+        run: npm ci
+      - name: Build the Gostown archives
+        run: npm run build:game:gostown
+      - name: Show the built manifest and chunks
+        run: |
+          set -euo pipefail
+          ls -lh static/games/gostown-0.2.0
+          cat static/games/gostown-0.2.0/manifest.json
+      - name: Prepare the Pages tree
+        run: |
+          set -euo pipefail
+          mkdir -p pages/static/games
+          cp -R static/games/gostown-0.2.0 pages/static/games/
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: pages
+      - name: Keep the built chunks as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gostown-0.2.0-chunks
+          path: static/games/gostown-0.2.0
+          retention-days: 14
+  deploy:
+    name: Deploy and verify the hosted manifest
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify the manifest and every chunk over HTTP
+        run: |
+          set -euo pipefail
+          node scripts/gostown/verify-hosting.mjs "https://pedrammokarrami.github.io/opensa-gostown/static" | tee /tmp/hosting-evidence.txt
+      - name: Keep the hosting evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gphq-list
-          path: /tmp/gphq-list.txt
+          name: gostown-hosting-evidence
+          path: |
+            /tmp/hosting-evidence.json
+            /tmp/hosting-evidence.txt
           if-no-files-found: warn
           retention-days: 14

@@ -1,0 +1,95 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Verify a hosted Gostown manifest + every chunk: HTTP 200, JSON MIME, CORS, Range.
+// Usage: node scripts/gostown/verify-hosting.mjs <static-base-url>
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
+const version = `gostown-${pkg.version}`;
+const base = (process.argv[2] || '').replace(/\/+$/, '');
+if (!base) {
+  throw new Error('usage: node scripts/gostown/verify-hosting.mjs <static-base-url>');
+}
+
+const evidence = { at: new Date().toISOString(), base, checks: [], errors: [], ok: true, version };
+const wait = (ms) => new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
+
+async function check(name, url, range = false) {
+  try {
+    const response = await fetch(url, {
+      headers: range ? { range: 'bytes=0-1023' } : {},
+      redirect: 'follow',
+    });
+    const record = {
+      cors: response.headers.get('access-control-allow-origin') || '',
+      length: response.headers.get('content-length') || '',
+      name,
+      range: response.headers.get('content-range') || '',
+      status: response.status,
+      type: response.headers.get('content-type') || '',
+      url,
+    };
+    evidence.checks.push(record);
+    return record;
+  } catch (error) {
+    evidence.ok = false;
+    evidence.errors.push(`${name}: ${String(error)}`);
+    evidence.checks.push({ error: String(error), name, url });
+    return null;
+  }
+}
+
+const manifestUrl = `${base}/games/${version}/manifest.json`;
+let manifest = null;
+for (let attempt = 1; attempt <= 36 && !manifest; attempt += 1) {
+  const record = await check(`manifest#${attempt}`, manifestUrl);
+  if (record?.status === 200) {
+    try {
+      manifest = await (await fetch(manifestUrl, { cache: 'no-store' })).json();
+      evidence.manifest = { game: manifest.game, groups: {}, version: manifest.version };
+    } catch (error) {
+      evidence.errors.push(`manifest JSON: ${String(error)}`);
+    }
+  } else {
+    await wait(5000);
+  }
+}
+
+if (manifest) {
+  for (const [group, chunks] of Object.entries(manifest.chunks || {})) {
+    evidence.manifest.groups[group] = chunks.length;
+    for (const chunk of chunks) {
+      const record = await check(`${group}:${chunk.file}`, `${base}/games/${version}/${chunk.file}`, true);
+      if (!record || (record.status !== 200 && record.status !== 206)) {
+        evidence.ok = false;
+      } else if (!record.type.includes('zip') && !record.type.includes('octet-stream')) {
+        evidence.errors.push(`chunk type ${chunk.file}: ${record.type}`);
+      }
+      if (record && !record.cors) {
+        evidence.ok = false;
+        evidence.errors.push(`no CORS header on ${chunk.file}`);
+      }
+      if (record && record.length && Number(record.length) !== chunk.bytes) {
+        evidence.errors.push(`size mismatch ${chunk.file}: header ${record.length}, manifest ${chunk.bytes}`);
+      }
+    }
+  }
+}
+
+const manifestRecord = evidence.checks.find((item) => item.name.startsWith('manifest#') && item.status === 200);
+if (!manifestRecord || !/application\/json/i.test(manifestRecord.type)) {
+  evidence.ok = false;
+  evidence.errors.push(`manifest content-type: ${manifestRecord?.type ?? 'no 200 response'}`);
+}
+if (manifestRecord && !manifestRecord.cors) {
+  evidence.ok = false;
+  evidence.errors.push('manifest has no CORS header');
+}
+
+writeFileSync('/tmp/hosting-evidence.json', JSON.stringify(evidence, null, 2));
+console.log(JSON.stringify(evidence, null, 2));
+if (!evidence.ok || !manifest) {
+  process.exit(1);
+}
