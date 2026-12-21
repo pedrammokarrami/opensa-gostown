@@ -78,23 +78,25 @@ jobs:
           set -euo pipefail
           ls -lh static/games/gostown-0.2.0
           cat static/games/gostown-0.2.0/manifest.json
-      - name: Prepare the Pages tree
-        run: |
-          set -euo pipefail
-          mkdir -p pages/static/games
-          cp -R static/games/gostown-0.2.0 pages/static/games/
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: pages
       - name: Keep the built chunks as an artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: gostown-0.2.0-chunks
           path: static/games/gostown-0.2.0
           retention-days: 14
+      - name: Summarize the built manifest
+        if: always()
+        run: |
+          node -e "const m=require('./static/games/gostown-0.2.0/manifest.json'); for (const [g,cs] of Object.entries(m.chunks)) console.log(g, cs.length, 'chunk(s),', cs.reduce((s,c)=>s+c.bytes,0), 'bytes:', cs.map(c=>c.file).join(' '));"
+      - name: Prepare the Pages tree
+        run: |
+          set -euo pipefail
+          mkdir -p pages/static/games
+          cp -R static/games/gostown-0.2.0 pages/static/games/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: pages
   deploy:
     name: Deploy and verify the hosted manifest
     needs: build
@@ -105,12 +107,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - id: deployment
-        uses: actions/deploy-pages@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - id: deployment
+        uses: actions/deploy-pages@v4
       - name: Verify the manifest and every chunk over HTTP
         run: |
           set -euo pipefail
