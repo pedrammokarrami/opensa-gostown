@@ -8,6 +8,8 @@ on:
     branches: ['fix/gta-sa-opensa-static-base']
     paths:
       - '.github/workflows/gostown-assets.yml'
+      - 'apps/web/src/game-config.tsx'
+      - 'apps/web/src/ui/static-base.ts'
       - 'package.json'
       - 'scripts/gostown/**'
   workflow_dispatch:
