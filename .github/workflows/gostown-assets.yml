@@ -92,8 +92,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan assets
+          git reset
           git add -f static/games/gostown-0.2.0
-          git commit -m "assets: Gostown Paradise 0.2.0 chunks"
+          git commit --no-verify -m "chore: publish gostown paradise 0.2.0 chunks"
           git push origin HEAD:assets --force
       - name: Verify the jsDelivr manifest and every chunk over HTTP
         run: |
