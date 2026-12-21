@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { openArchive } from '../../packages/renderware/src/archive/img-archive';
@@ -29,7 +29,7 @@ console.log(`BMYPOL1 def: ${bmypol ? JSON.stringify(bmypol) : 'MISSING'}`);
 for (const img of readdirSync(join(root, 'models')).filter((name) => name.endsWith('.img'))) {
   try {
     const archive = openArchive(readFileSync(join(root, 'models', img)));
-    const hits = archive.names.filter((name) => /^(bmypol|admiral|comet|ped\.ifp)/.test(name));
+    const hits = archive.names.filter((name) => /^(?:bmypol|admiral|comet|ped\.ifp)/.test(name));
     console.log(`${img}: ${archive.names.length} entries; player/cars: ${hits.join(', ') || '(none)'}`);
   } catch (error) {
     console.log(`${img}: ${String(error)}`);
