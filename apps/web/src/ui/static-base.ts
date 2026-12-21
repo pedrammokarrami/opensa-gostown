@@ -15,7 +15,7 @@ export function staticBase(): string {
   } catch {
     override = '';
   }
-  const env = import.meta.env as { VITE_STATIC_URL?: string } | undefined;
+  const env = import.meta.env as undefined | { VITE_STATIC_URL?: string };
   const base = override || env?.VITE_STATIC_URL || '';
 
   return base.trim().replace(/\/+$/, '');

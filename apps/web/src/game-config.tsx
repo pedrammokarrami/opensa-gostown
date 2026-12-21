@@ -11,7 +11,7 @@ import type { ReactNode } from 'react';
 import { selectGameIds } from './game-config.select';
 
 /** Vite injects `import.meta.env`; a plain tsx script (the build) has none. */
-const STATIC_URL = (import.meta.env as { VITE_STATIC_URL?: string } | undefined)?.VITE_STATIC_URL;
+const STATIC_URL = (import.meta.env as undefined | { VITE_STATIC_URL?: string })?.VITE_STATIC_URL;
 
 /** Everything needed to launch and run one game. */
 export interface GameConfig {
