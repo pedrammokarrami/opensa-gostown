@@ -8,6 +8,7 @@ on:
     branches: ['fix/gta-sa-opensa-static-base']
     paths:
       - '.github/workflows/gostown-assets.yml'
+      - 'package.json'
       - 'scripts/gostown/**'
   workflow_dispatch:
 permissions:
@@ -28,20 +29,33 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Cache the Gostown installer and its extracted files
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/gphq.exe
+            game-src/gostown
+          key: gostown-installer-0.066c-v1
       - name: Download the Gostown Paradise installer
         run: |
           set -euo pipefail
-          curl -fL --retry 3 -o /tmp/gphq.exe "https://archive.org/download/gphq-0.053/GPHQ_0.066c.exe"
+          if [ ! -f /tmp/gphq.exe ]; then
+            curl -fL --retry 3 -o /tmp/gphq.exe "https://archive.org/download/gphq-0.053/GPHQ_0.066c.exe"
+          fi
           md5sum /tmp/gphq.exe
       - name: Extract it into game-src/gostown
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y p7zip-full
-          mkdir -p game-src/gostown
-          7z x -y -ogame-src/gostown /tmp/gphq.exe > /tmp/gphq-extract.log
+          if [ ! -f game-src/gostown/models/gta3.img ]; then
+            sudo apt-get update
+            sudo apt-get install -y p7zip-full
+            mkdir -p game-src/gostown
+            7z x -y -ogame-src/gostown /tmp/gphq.exe > /tmp/gphq-extract.log
+          fi
           find game-src/gostown -maxdepth 3 -type f | sort | head -80
           test -f game-src/gostown/models/gta3.img
+          ls game-src/gostown/data
       - name: Install dependencies
         run: npm ci
       - name: Build the Gostown archives

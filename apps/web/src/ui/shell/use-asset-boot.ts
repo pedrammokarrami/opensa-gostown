@@ -8,10 +8,10 @@ import { type ReactNode, useCallback, useEffect, useMemo, useReducer, useRef, us
 import type { BootState } from './boot-machine';
 
 import { GAME_CONFIG, type GameId } from '../../game-config';
+import { staticBase } from '../static-base';
 import { bootReducer, initialBootState } from './boot-machine';
 import { rotatingStatus, TEXTURE_STATUS, toPercent } from './boot-status';
 import { isDisclaimerAccepted, rememberDisclaimerAccepted } from './boot-storage';
-import { staticBase } from '../static-base';
 
 // Build-time VITE_STATIC_URL, overridable with `?static=` / the saved `opensa.static-url`.
 const BASE = staticBase();

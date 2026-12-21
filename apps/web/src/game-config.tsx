@@ -131,7 +131,10 @@ export const GAME_CONFIG: Record<GameId, GameConfig> = {
           <strong>GTA: San Andreas</strong> assets can&rsquo;t be shipped — play from your own legitimate copy. Select
           your installed game folder; nothing is uploaded, files are read locally in your browser.
         </p>
-        <p>Analytics only count visitors. The folder picker needs Chrome on desktop or Android (Safari does not provide it).</p>
+        <p>
+          Analytics only count visitors. The folder picker needs Chrome on desktop or Android (Safari does not provide
+          it).
+        </p>
       </>
     ),
     label: 'Run San Andreas [local only]',
