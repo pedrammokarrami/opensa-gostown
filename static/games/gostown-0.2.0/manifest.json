@@ -1,0 +1,147 @@
+{
+  "chunks": {
+    "data": [
+      {
+        "bytes": 190978,
+        "cached": false,
+        "entries": 67,
+        "file": "data-ba4be531f30e.zip",
+        "hash": "ba4be531f30e"
+      }
+    ],
+    "models": [
+      {
+        "bytes": 5764776,
+        "cached": true,
+        "entries": 153,
+        "file": "models-c42c6256663b.zip",
+        "hash": "c42c6256663b"
+      },
+      {
+        "bytes": 4464981,
+        "cached": true,
+        "entries": 148,
+        "file": "models-05b5cab2a757.zip",
+        "hash": "05b5cab2a757"
+      },
+      {
+        "bytes": 5611001,
+        "cached": true,
+        "entries": 145,
+        "file": "models-b868a25a518f.zip",
+        "hash": "b868a25a518f"
+      },
+      {
+        "bytes": 4956500,
+        "cached": true,
+        "entries": 158,
+        "file": "models-2b0e67dab111.zip",
+        "hash": "2b0e67dab111"
+      },
+      {
+        "bytes": 4458463,
+        "cached": true,
+        "entries": 155,
+        "file": "models-48d907bdc380.zip",
+        "hash": "48d907bdc380"
+      },
+      {
+        "bytes": 4459920,
+        "cached": true,
+        "entries": 140,
+        "file": "models-5f12dcde7d95.zip",
+        "hash": "5f12dcde7d95"
+      },
+      {
+        "bytes": 5881004,
+        "cached": true,
+        "entries": 158,
+        "file": "models-cc750368e585.zip",
+        "hash": "cc750368e585"
+      },
+      {
+        "bytes": 5016826,
+        "cached": true,
+        "entries": 158,
+        "file": "models-58d76fbb6fd1.zip",
+        "hash": "58d76fbb6fd1"
+      }
+    ],
+    "others": [
+      {
+        "bytes": 1923473,
+        "cached": true,
+        "entries": 57,
+        "file": "others-03f2211215fe.zip",
+        "hash": "03f2211215fe"
+      },
+      {
+        "bytes": 3210258,
+        "cached": true,
+        "entries": 56,
+        "file": "others-3c7aaa897eb3.zip",
+        "hash": "3c7aaa897eb3"
+      },
+      {
+        "bytes": 29178293,
+        "cached": true,
+        "entries": 70,
+        "file": "others-b1edc11bcac6.zip",
+        "hash": "b1edc11bcac6"
+      },
+      {
+        "bytes": 1346537,
+        "cached": true,
+        "entries": 52,
+        "file": "others-aa438de145a6.zip",
+        "hash": "aa438de145a6"
+      }
+    ],
+    "textures": [
+      {
+        "bytes": 11273130,
+        "cached": true,
+        "entries": 9,
+        "file": "textures-172d65ac3450.zip",
+        "hash": "172d65ac3450"
+      },
+      {
+        "bytes": 6222584,
+        "cached": true,
+        "entries": 15,
+        "file": "textures-879fcff4d3a9.zip",
+        "hash": "879fcff4d3a9"
+      },
+      {
+        "bytes": 31855208,
+        "cached": true,
+        "entries": 17,
+        "file": "textures-8a1b206ad7f8.zip",
+        "hash": "8a1b206ad7f8"
+      },
+      {
+        "bytes": 11920728,
+        "cached": true,
+        "entries": 21,
+        "file": "textures-9bcdb7383584.zip",
+        "hash": "9bcdb7383584"
+      },
+      {
+        "bytes": 12914358,
+        "cached": true,
+        "entries": 16,
+        "file": "textures-3101be756eea.zip",
+        "hash": "3101be756eea"
+      },
+      {
+        "bytes": 6983210,
+        "cached": true,
+        "entries": 15,
+        "file": "textures-c64162e9a9a9.zip",
+        "hash": "c64162e9a9a9"
+      }
+    ]
+  },
+  "game": "gostown",
+  "version": "gostown-0.2.0"
+}
