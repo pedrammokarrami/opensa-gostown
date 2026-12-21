@@ -36,4 +36,4 @@ export function staticBase(): string {
 }
 
 /** Where the Gostown demo's built archives are hosted by default (jsDelivr: JSON MIME + CORS). */
-const DEFAULT_STATIC_URL = 'https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets3/static';
+const DEFAULT_STATIC_URL = 'https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets4/static';
