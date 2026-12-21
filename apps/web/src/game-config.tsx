@@ -10,6 +10,9 @@ import type { ReactNode } from 'react';
 
 import { selectGameIds } from './game-config.select';
 
+/** Vite injects `import.meta.env`; a plain tsx script (the build) has none. */
+const STATIC_URL = (import.meta.env as { VITE_STATIC_URL?: string } | undefined)?.VITE_STATIC_URL;
+
 /** Everything needed to launch and run one game. */
 export interface GameConfig {
   /** Loader: `fetch` (download chunk archives) or `local` (read a user-picked raw install). */
@@ -72,7 +75,7 @@ export const GAME_CONFIG: Record<GameId, GameConfig> = {
     assetLoader: 'fetch',
     // The Gostown chunks are built locally (`npm run build:game:gostown`) and hosted at
     // `VITE_STATIC_URL`; without a hosted base its manifest would 404, so the menu says so instead.
-    disable: !import.meta.env.VITE_STATIC_URL,
+    disable: !STATIC_URL,
     disabledNote:
       'Needs the built Gostown archives at VITE_STATIC_URL — the old opensa.cc host closed, so they are not online.',
     disclaimer: (
