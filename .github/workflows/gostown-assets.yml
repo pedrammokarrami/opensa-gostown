@@ -39,6 +39,7 @@ jobs:
             /tmp/gphq.exe
             game-src/gostown
           key: gostown-installer-0.066c-v1
+          save-always: true
       - name: Download the Gostown Paradise installer
         run: |
           set -euo pipefail
