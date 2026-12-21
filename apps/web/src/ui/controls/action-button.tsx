@@ -1,5 +1,7 @@
 import { type ReactElement, type PointerEvent as ReactPointerEvent, useState } from 'react';
 
+import { capturePointer } from './capture-pointer';
+
 interface ActionButtonProps {
   /** Extra class for positioning. */
   className?: string;
@@ -15,7 +17,7 @@ export function ActionButton({ className, label, onChange }: ActionButtonProps):
 
   const set = (event: ReactPointerEvent<HTMLButtonElement>, held: boolean): void => {
     if (held) {
-      event.currentTarget.setPointerCapture?.(event.pointerId);
+      capturePointer(event.currentTarget, event.pointerId);
     }
     setPressed(held);
     onChange(held);

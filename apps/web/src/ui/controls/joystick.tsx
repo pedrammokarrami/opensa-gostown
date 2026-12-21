@@ -1,5 +1,7 @@
 import { type ReactElement, type PointerEvent as ReactPointerEvent, useRef, useState } from 'react';
 
+import { capturePointer } from './capture-pointer';
+
 interface JoystickProps {
   /** Extra class for positioning (e.g. `sa-touch__move`). */
   className?: string;
@@ -39,7 +41,7 @@ export function Joystick({ className, label, onChange }: JoystickProps): ReactEl
 
   const onDown = (event: ReactPointerEvent<HTMLDivElement>): void => {
     activeRef.current = true;
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    capturePointer(event.currentTarget, event.pointerId);
     update(event.clientX, event.clientY);
   };
 
