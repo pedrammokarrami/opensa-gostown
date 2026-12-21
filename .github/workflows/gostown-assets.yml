@@ -91,15 +91,15 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan assets
+          git checkout --orphan assets2
           git reset
           git add -f static/games/gostown-0.2.0
           git commit --no-verify -m "chore: publish gostown paradise 0.2.0 chunks"
-          git push --no-verify origin HEAD:assets --force
+          git push --no-verify origin HEAD:assets2 --force
       - name: Verify the jsDelivr manifest and every chunk over HTTP
         run: |
           set -euo pipefail
-          node scripts/gostown/verify-hosting.mjs "https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@assets/static/games/gostown-0.2.0/manifest.json" | tee /tmp/hosting-evidence.txt
+          node scripts/gostown/verify-hosting.mjs "https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@assets2/static/games/gostown-0.2.0/manifest.json" | tee /tmp/hosting-evidence.txt
       - name: Keep the hosting evidence
         if: always()
         uses: actions/upload-artifact@v4

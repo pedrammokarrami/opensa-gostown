@@ -8,22 +8,38 @@
  * A greedy fill of a sorted list would shift every boundary on a single insert and bust the cache.
  */
 
-/** Target chunk size: ~15MB downloaded per chunk (under jsDelivr's 20MB file limit). */
-export const TARGET_CHUNK_BYTES = 15 * 1024 * 1024;
+/** Target chunk size: ~10MB downloaded per chunk (under jsDelivr's 20MB file limit). */
+export const TARGET_CHUNK_BYTES = 10 * 1024 * 1024;
+
+/** Largest chunk we allow: a bucket over this is re-hashed with more buckets (18MB < 20MB limit). */
+export const MAX_CHUNK_BYTES = 18 * 1024 * 1024;
 
 /**
- * Group entries into `chunkCount(total)` buckets by `fnv1a(name) % N`, dropping empty buckets.
+ * Group entries into hash buckets by `fnv1a(name) % N`, dropping empty buckets, and add buckets
+ * until the largest one is within `maxBytes` (a single entry larger than that stays alone).
  * Sizes come out ~equal (many entries); the grouping is stable under add/remove of other entries.
  */
 export function chunkByHash<T extends { name: string; size: number }>(
   entries: readonly T[],
   targetBytes = TARGET_CHUNK_BYTES,
+  maxBytes = MAX_CHUNK_BYTES,
 ): T[][] {
   const total = entries.reduce((sum, entry) => sum + entry.size, 0);
-  const count = chunkCount(total, targetBytes);
-  const buckets: T[][] = Array.from({ length: count }, () => []);
-  for (const entry of entries) {
-    buckets[fnv1a(entry.name) % count].push(entry);
+  const bucketsFor = (count: number): T[][] => {
+    const buckets: T[][] = Array.from({ length: count }, () => []);
+    for (const entry of entries) {
+      buckets[fnv1a(entry.name) % count].push(entry);
+    }
+
+    return buckets;
+  };
+  const largest = (buckets: T[][]): number =>
+    Math.max(...buckets.map((bucket) => bucket.reduce((sum, entry) => sum + entry.size, 0)));
+  let count = chunkCount(total, targetBytes);
+  let buckets = bucketsFor(count);
+  while (count < entries.length && largest(buckets) > maxBytes) {
+    count = Math.min(entries.length, count + Math.max(1, Math.ceil(count / 4)));
+    buckets = bucketsFor(count);
   }
 
   return buckets.filter((bucket) => bucket.length > 0);
