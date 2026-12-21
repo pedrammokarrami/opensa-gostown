@@ -1,3 +1,17 @@
+/** Whether a static base or a direct manifest URL was configured (at build time or runtime). */
+export function hasStaticSource(): boolean {
+  return Boolean(staticBase() || manifestOverride());
+}
+
+/** A `?manifest=` URL pointing straight at a game's manifest.json (e.g. a GitHub Release asset). */
+export function manifestOverride(): string {
+  try {
+    return (new URLSearchParams(window.location.search).get('manifest') || '').trim();
+  } catch {
+    return '';
+  }
+}
+
 /**
  * Where the built game archives (`static/games/<game>-<version>/`) are served from.
  *
@@ -19,18 +33,4 @@ export function staticBase(): string {
   const base = override || env?.VITE_STATIC_URL || '';
 
   return base.trim().replace(/\/+$/, '');
-}
-
-/** A `?manifest=` URL pointing straight at a game's manifest.json (e.g. a GitHub Release asset). */
-export function manifestOverride(): string {
-  try {
-    return (new URLSearchParams(window.location.search).get('manifest') || '').trim();
-  } catch {
-    return '';
-  }
-}
-
-/** Whether a static base or a direct manifest URL was configured (at build time or runtime). */
-export function hasStaticSource(): boolean {
-  return Boolean(staticBase() || manifestOverride());
 }

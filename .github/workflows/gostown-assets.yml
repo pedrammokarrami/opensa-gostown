@@ -95,7 +95,7 @@ jobs:
           git reset
           git add -f static/games/gostown-0.2.0
           git commit --no-verify -m "chore: publish gostown paradise 0.2.0 chunks"
-          git push origin HEAD:assets --force
+          git push --no-verify origin HEAD:assets --force
       - name: Verify the jsDelivr manifest and every chunk over HTTP
         run: |
           set -euo pipefail

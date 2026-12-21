@@ -10,11 +10,7 @@ const root = 'game-src/gostown';
 const pedsPath = join(root, 'data/peds.ide');
 if (!existsSync(pedsPath)) {
   mkdirSync(join(root, 'data'), { recursive: true });
-  writeFileSync(
-    pedsPath,
-    'peds\n\n0, bmypol1, bmypol1, CIVMALE, STAT_STREET_GUY, man, 4, 0\n\nend\n',
-    'utf8',
-  );
+  writeFileSync(pedsPath, 'peds\n\n0, bmypol1, bmypol1, CIVMALE, STAT_STREET_GUY, man, 4, 0\n\nend\n', 'utf8');
   console.log(`wrote ${pedsPath}`);
 } else {
   console.log(`${pedsPath} already present`);
