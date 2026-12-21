@@ -9,7 +9,7 @@ import type { AssetLoaderKind } from '@opensa/loaders';
 import type { ReactNode } from 'react';
 
 import { selectGameIds } from './game-config.select';
-import { staticBase } from './ui/static-base';
+import { hasStaticSource } from './ui/static-base';
 
 /** Everything needed to launch and run one game. */
 export interface GameConfig {
@@ -73,7 +73,7 @@ export const GAME_CONFIG: Record<GameId, GameConfig> = {
     assetLoader: 'fetch',
     // The Gostown chunks are built locally (`npm run build:game:gostown`) and hosted at
     // `VITE_STATIC_URL`; without a hosted base its manifest would 404, so the menu says so instead.
-    disable: !staticBase(),
+    disable: !hasStaticSource(),
     disabledNote:
       'Needs the built Gostown archives at VITE_STATIC_URL — the old opensa.cc host closed, so they are not online.',
     disclaimer: (

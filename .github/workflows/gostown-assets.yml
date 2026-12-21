@@ -1,8 +1,9 @@
 name: gostown assets
 
 # Build the public Gostown Paradise chunks from its Internet Archive installer and
-# host them on GitHub Pages (JSON MIME, CORS, Range) so the OpenSA fetch demo can
-# run on Safari iOS without local files. Nothing is committed to the repository.
+# publish them as a GitHub Release (a stable public URL). The manifest and every
+# chunk are then fetched over HTTP to verify JSON MIME, CORS, Range and sizes.
+# Nothing is committed to the repository; the game files are never uploaded.
 on:
   push:
     branches: ['fix/gta-sa-opensa-static-base']
@@ -14,15 +15,13 @@ on:
       - 'scripts/gostown/**'
   workflow_dispatch:
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 concurrency:
-  group: gostown-pages
+  group: gostown-release
   cancel-in-progress: false
 jobs:
   build:
-    name: Build Gostown chunks
+    name: Build and publish the Gostown chunks
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -39,7 +38,6 @@ jobs:
             /tmp/gphq.exe
             game-src/gostown
           key: gostown-installer-0.066c-v1
-          save-always: true
       - name: Download the Gostown Paradise installer
         run: |
           set -euo pipefail
@@ -56,7 +54,6 @@ jobs:
             mkdir -p game-src/gostown
             7z x -y -ogame-src/gostown /tmp/gphq.exe > /tmp/gphq-extract.log
           fi
-          find game-src/gostown -maxdepth 3 -type f | sort | head -80
           test -f game-src/gostown/models/gta3.img
           ls game-src/gostown/data
       - name: Author the minimal peds.ide and ped.ifp (our own files, not game data)
@@ -89,33 +86,22 @@ jobs:
         if: always()
         run: |
           node -e "const m=require('./static/games/gostown-0.2.0/manifest.json'); for (const [g,cs] of Object.entries(m.chunks)) console.log(g, cs.length, 'chunk(s),', cs.reduce((s,c)=>s+c.bytes,0), 'bytes:', cs.map(c=>c.file).join(' '));"
-      - name: Prepare the Pages tree
+      - name: Publish the chunks as a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          mkdir -p pages/static/games
-          cp -R static/games/gostown-0.2.0 pages/static/games/
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: pages
-  deploy:
-    name: Deploy and verify the hosted manifest
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - id: deployment
-        uses: actions/deploy-pages@v4
-      - name: Verify the manifest and every chunk over HTTP
+          TAG="gostown-0.2.0"
+          gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --title "Gostown Paradise $TAG chunks" \
+            --notes "Built from the public Gostown Paradise installer on the Internet Archive; no game files are committed to the repository."
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            static/games/gostown-0.2.0/manifest.json static/games/gostown-0.2.0/*.zip
+      - name: Verify the release manifest and every chunk over HTTP
         run: |
           set -euo pipefail
-          node scripts/gostown/verify-hosting.mjs "https://pedrammokarrami.github.io/opensa-gostown/static" | tee /tmp/hosting-evidence.txt
+          node scripts/gostown/verify-hosting.mjs "https://github.com/${GITHUB_REPOSITORY}/releases/download/gostown-0.2.0/manifest.json" | tee /tmp/hosting-evidence.txt
       - name: Keep the hosting evidence
         if: always()
         uses: actions/upload-artifact@v4

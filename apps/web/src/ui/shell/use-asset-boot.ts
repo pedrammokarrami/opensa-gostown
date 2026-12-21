@@ -8,7 +8,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useReducer, useRef, us
 import type { BootState } from './boot-machine';
 
 import { GAME_CONFIG, type GameId } from '../../game-config';
-import { staticBase } from '../static-base';
+import { manifestOverride, staticBase } from '../static-base';
 import { bootReducer, initialBootState } from './boot-machine';
 import { rotatingStatus, TEXTURE_STATUS, toPercent } from './boot-status';
 import { isDisclaimerAccepted, rememberDisclaimerAccepted } from './boot-storage';
@@ -69,7 +69,8 @@ export function useAssetBoot(): AssetBoot {
     const loader = createAssetLoader({
       assetLoader: config.assetLoader,
       game: state.game,
-      manifestUrl: `${BASE}/games/${state.game}-${__APP_VERSION__}/manifest.json`,
+      manifestUrl:
+        manifestOverride() || `${BASE}/games/${state.game}-${__APP_VERSION__}/manifest.json`,
       peds: [config.mainCharacter],
       sink: vfs,
       vehicles: config.vehicles,

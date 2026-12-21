@@ -3,17 +3,19 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Verify a hosted Gostown manifest + every chunk: HTTP 200, JSON MIME, CORS, Range.
-// Usage: node scripts/gostown/verify-hosting.mjs <static-base-url>
+// Usage: node scripts/gostown/verify-hosting.mjs <manifest-url-or-static-base>
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
 const version = `gostown-${pkg.version}`;
-const base = (process.argv[2] || '').replace(/\/+$/, '');
-if (!base) {
-  throw new Error('usage: node scripts/gostown/verify-hosting.mjs <static-base-url>');
+const arg = (process.argv[2] || '').replace(/\/+$/, '');
+if (!arg) {
+  throw new Error('usage: node scripts/gostown/verify-hosting.mjs <manifest-url-or-static-base>');
 }
+const manifestUrl = arg.endsWith('manifest.json') ? arg : `${arg}/games/${version}/manifest.json`;
+const chunkBase = manifestUrl.replace(/\/[^/]*$/, '');
 
-const evidence = { at: new Date().toISOString(), base, checks: [], errors: [], ok: true, version };
+const evidence = { at: new Date().toISOString(), checks: [], errors: [], manifestUrl, ok: true, version };
 const wait = (ms) => new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
 
 async function check(name, url, range = false) {
@@ -41,19 +43,18 @@ async function check(name, url, range = false) {
   }
 }
 
-const manifestUrl = `${base}/games/${version}/manifest.json`;
 let manifest = null;
-for (let attempt = 1; attempt <= 36 && !manifest; attempt += 1) {
+for (let attempt = 1; attempt <= 6 && !manifest; attempt += 1) {
   const record = await check(`manifest#${attempt}`, manifestUrl);
   if (record?.status === 200) {
     try {
-      manifest = await (await fetch(manifestUrl, { cache: 'no-store' })).json();
+      manifest = await (await fetch(manifestUrl, { cache: 'no-store', redirect: 'follow' })).json();
       evidence.manifest = { game: manifest.game, groups: {}, version: manifest.version };
     } catch (error) {
       evidence.errors.push(`manifest JSON: ${String(error)}`);
     }
   } else {
-    await wait(5000);
+    await wait(3000);
   }
 }
 
@@ -61,7 +62,7 @@ if (manifest) {
   for (const [group, chunks] of Object.entries(manifest.chunks || {})) {
     evidence.manifest.groups[group] = chunks.length;
     for (const chunk of chunks) {
-      const record = await check(`${group}:${chunk.file}`, `${base}/games/${version}/${chunk.file}`, true);
+      const record = await check(`${group}:${chunk.file}`, `${chunkBase}/${chunk.file}`, true);
       if (!record || (record.status !== 200 && record.status !== 206)) {
         evidence.ok = false;
       } else if (!record.type.includes('zip') && !record.type.includes('octet-stream')) {

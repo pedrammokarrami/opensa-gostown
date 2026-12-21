@@ -20,3 +20,17 @@ export function staticBase(): string {
 
   return base.trim().replace(/\/+$/, '');
 }
+
+/** A `?manifest=` URL pointing straight at a game's manifest.json (e.g. a GitHub Release asset). */
+export function manifestOverride(): string {
+  try {
+    return (new URLSearchParams(window.location.search).get('manifest') || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+/** Whether a static base or a direct manifest URL was configured (at build time or runtime). */
+export function hasStaticSource(): boolean {
+  return Boolean(staticBase() || manifestOverride());
+}
