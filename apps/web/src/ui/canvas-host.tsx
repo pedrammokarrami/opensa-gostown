@@ -87,7 +87,8 @@ import { Hud } from './hud/hud';
 import { loadFonts } from './hud/load-fonts';
 import { Overlay } from './hud/overlay';
 
-const BASE = import.meta.env.VITE_STATIC_URL;
+// A build without VITE_STATIC_URL serves the archives from its own origin (no `undefined` in the URL).
+const BASE = (import.meta.env.VITE_STATIC_URL ?? '').replace(/\/+$/, '');
 
 const CELL_SIZE = 250; // streaming grid cell edge — shared by Config.streaming + the adapter
 const WORLD_READY_TIMEOUT_MS = 12000; // reveal the game even if grounding is delayed
