@@ -54,7 +54,12 @@ describe('chunkByHash', () => {
       const chunks = chunkByHash(entries, 100, 1000);
       expect(chunks).toHaveLength(2);
       expect(chunks[0].map((e) => e.name)).toEqual(['huge']);
-      expect(chunks.flat().map((e) => e.name).sort()).toEqual(['a', 'b', 'c', 'huge']);
+      expect(
+        chunks
+          .flat()
+          .map((e) => e.name)
+          .sort(),
+      ).toEqual(['a', 'b', 'c', 'huge']);
     });
 
     it('places every entry exactly once across the chunks', () => {

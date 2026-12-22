@@ -28,6 +28,17 @@ export interface AssetFetchLoaderConfig {
   verifyHash?: boolean;
 }
 
+/** An HTTP failure response (carries the status so the loader can tell a revoke from a network drop). */
+class HttpError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = 'HttpError';
+  }
+}
+
 export class AssetFetchLoader implements AssetLoader {
   readonly events = new Emitter<AssetLoaderEvents>();
 
@@ -97,6 +108,15 @@ export class AssetFetchLoader implements AssetLoader {
     const [probe, cacheable] = partition(chunks, (chunk) => !chunk.cached);
     await runWithConcurrency(probe, this.concurrency, (chunk) => this.fetchChunk(chunk, tracker));
     await runWithConcurrency(cacheable, this.concurrency, (chunk) => this.fetchChunk(chunk, tracker));
+  }
+
+  /** Wipe the main chunk cache, the saved manifest and the cached data probe together (build revoked). */
+  private async clearCaches(): Promise<void> {
+    await Promise.all([
+      this.cache.clear().catch(() => undefined),
+      this.manifestCache.clear().catch(() => undefined),
+      this.probeCache.clear().catch(() => undefined),
+    ]);
   }
 
   private async deliver(chunk: GroupChunk, bytes: Uint8Array): Promise<void> {
@@ -182,26 +202,6 @@ export class AssetFetchLoader implements AssetLoader {
       this.events.emit('error', { error, file: chunk.file });
       throw error;
     }
-  }
-
-  /** Wipe the main chunk cache, the saved manifest and the cached data probe together (build revoked). */
-  private async clearCaches(): Promise<void> {
-    await Promise.all([
-      this.cache.clear().catch(() => undefined),
-      this.manifestCache.clear().catch(() => undefined),
-      this.probeCache.clear().catch(() => undefined),
-    ]);
-  }
-}
-
-/** An HTTP failure response (carries the status so the loader can tell a revoke from a network drop). */
-class HttpError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
-    super(message);
-    this.name = 'HttpError';
   }
 }
 
