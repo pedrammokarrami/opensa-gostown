@@ -2,7 +2,8 @@
  * The fetch asset loader (plan 049): fetches the build manifest, downloads chunk zips on demand with a small
  * concurrency limit, caches each cacheable chunk in Cache Storage (skipping already-cached ones), invalidates
  * stale chunks, and pushes every ready chunk's RAW bytes to the sink (the VFS). Chunks with `cached: false`
- * (the `data` group) are always re-fetched and never stored; a failure to fetch one — or to fetch the
+ * (the `data` group) are always re-fetched and never stored in the main cache; a copy in a separate bucket and
+ * the last manifest let an offline reload resume. An HTTP failure to fetch one — or to fetch the
  * manifest itself — wipes the whole cache (build revoked). Progress goes out on `events`. Browser-only
  * (fetch streaming + Cache Storage) — exercised on the Playwright e2e lane. Implements {@link AssetLoader}.
  */
@@ -35,10 +36,16 @@ export class AssetFetchLoader implements AssetLoader {
   private readonly config: AssetFetchLoaderConfig;
   private dir = '';
   private manifest: Manifest | null = null;
+  private readonly manifestCache: CacheStore;
+  /** The always-fresh `data` group is also kept here so a network drop can still resume from cache. */
+  private readonly probeCache: CacheStore;
 
   constructor(config: AssetFetchLoaderConfig) {
     this.config = config;
-    this.cache = new CacheStore(config.cacheName ?? 'opensa-assets');
+    const cacheName = config.cacheName ?? 'opensa-assets';
+    this.cache = new CacheStore(cacheName);
+    this.manifestCache = new CacheStore(`${cacheName}-manifest`);
+    this.probeCache = new CacheStore(`${cacheName}-data`);
     this.concurrency = config.concurrency ?? 4;
   }
 
@@ -48,15 +55,25 @@ export class AssetFetchLoader implements AssetLoader {
     try {
       const response = await fetch(this.config.manifestUrl, { cache: 'no-store' });
       if (!response.ok) {
-        throw new Error(`manifest fetch failed: ${response.status}`);
+        throw new HttpError(`manifest fetch failed: ${response.status}`, response.status);
       }
-      manifest = parseManifest(await response.json());
+      const text = await response.text();
+      manifest = parseManifest(JSON.parse(text));
+      await this.manifestCache.put(this.config.manifestUrl, new TextEncoder().encode(text));
     } catch (error) {
-      // The manifest is the build's entry point: if it can't be fetched/parsed (404/revoked or network), the
-      // build is gone — treat it like a failed `data` probe and wipe the whole cache so stale cached chunks
-      // (models/textures/others) for a dead build don't linger.
-      await this.cache.clear().catch(() => undefined);
-      throw error;
+      // A 404/410 (or a refused/broken manifest) means the build was revoked — wipe the whole cache so
+      // stale cached chunks don't linger. A plain network failure (offline) instead resumes from the last
+      // manifest and the cached chunks.
+      if (error instanceof HttpError) {
+        await this.clearCaches();
+        throw error;
+      }
+      const cachedManifest = await this.manifestCache.match(this.config.manifestUrl);
+      if (!cachedManifest) {
+        await this.clearCaches();
+        throw error;
+      }
+      manifest = parseManifest(JSON.parse(new TextDecoder().decode(cachedManifest)));
     }
     this.manifest = manifest;
     this.dir = manifestDir(this.config.manifestUrl);
@@ -90,7 +107,7 @@ export class AssetFetchLoader implements AssetLoader {
   private async download(url: string, chunk: GroupChunk, tracker: ProgressTracker): Promise<Uint8Array<ArrayBuffer>> {
     const response = await fetch(url);
     if (!response.ok || !response.body) {
-      throw new Error(`chunk fetch failed: ${chunk.file} (${response.status})`);
+      throw new HttpError(`chunk fetch failed: ${chunk.file} (${response.status})`, response.status);
     }
     const reader = response.body.getReader();
     const parts: Uint8Array[] = [];
@@ -135,22 +152,56 @@ export class AssetFetchLoader implements AssetLoader {
       const bytes = await this.download(url, chunk, tracker);
       if (chunk.cached) {
         await this.cache.put(url, bytes);
+      } else {
+        await this.probeCache.put(url, bytes); // offline fallback for the liveness-probe group
       }
       tracker.complete(chunk.file);
       this.emitChunk(chunk, 'done', chunk.bytes);
       this.events.emit('progress', tracker.snapshot());
       await this.deliver(chunk, bytes);
     } catch (error) {
-      // A non-cached chunk (the `data` group) failing means the build was revoked or removed — wipe the whole
-      // client cache so stale cached chunks (models/textures/others) don't linger. `load` fetches these before
-      // any cacheable chunk, so the wipe is atomic — nothing races back into the cache after it.
+      // A non-cached chunk (the `data` group) failing with an HTTP status means the build was revoked or
+      // removed — wipe the whole client cache so stale cached chunks (models/textures/others) don't linger.
+      // A network failure instead resumes from the cached probe bytes, so an offline reload still loads.
       if (!chunk.cached) {
-        await this.cache.clear().catch(() => undefined);
+        if (error instanceof HttpError) {
+          await this.clearCaches();
+        } else {
+          const cached = await this.probeCache.match(url);
+          if (cached && cached.length === chunk.bytes) {
+            tracker.complete(chunk.file);
+            this.emitChunk(chunk, 'cached', chunk.bytes);
+            this.events.emit('progress', tracker.snapshot());
+            await this.deliver(chunk, cached);
+
+            return;
+          }
+        }
       }
       this.emitChunk(chunk, 'error', 0);
       this.events.emit('error', { error, file: chunk.file });
       throw error;
     }
+  }
+
+  /** Wipe the main chunk cache, the saved manifest and the cached data probe together (build revoked). */
+  private async clearCaches(): Promise<void> {
+    await Promise.all([
+      this.cache.clear().catch(() => undefined),
+      this.manifestCache.clear().catch(() => undefined),
+      this.probeCache.clear().catch(() => undefined),
+    ]);
+  }
+}
+
+/** An HTTP failure response (carries the status so the loader can tell a revoke from a network drop). */
+class HttpError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = 'HttpError';
   }
 }
 

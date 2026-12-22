@@ -39,7 +39,7 @@ function pushOrphanBranch(branch, files, message) {
 }
 
 const groups = [];
-let current = { files: [], bytes: 0 };
+let current = { bytes: 0, files: [] };
 const rawChunks = [];
 let chunkCount = 0;
 
@@ -52,7 +52,7 @@ for (const chunks of Object.values(manifest.chunks)) {
     }
     if (current.bytes + chunk.bytes > BRANCH_BUDGET && current.files.length > 0) {
       groups.push(current);
-      current = { files: [], bytes: 0 };
+      current = { bytes: 0, files: [] };
     }
     current.files.push(chunk);
     current.bytes += chunk.bytes;

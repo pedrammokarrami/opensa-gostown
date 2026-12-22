@@ -180,11 +180,6 @@ export class Game {
     this.cameraController.focus(object.getWorldPosition(new Vector3()), distance);
   }
 
-  /** The follow camera's current orbit azimuth (yaw about world up) — for saving the camera angle. */
-  getFollowAzimuth(): number {
-    return this.cameraController.getAzimuth();
-  }
-
   /** The scene camera (read-only handle; e.g. for camera-relative input). */
   getCamera(): PerspectiveCamera {
     return this.camera;
@@ -208,6 +203,11 @@ export class Game {
   /** Root group for dynamic entity meshes (player, NPCs). Native GTA Z-up content. */
   getEntityRoot(): Group {
     return this.entityRoot;
+  }
+
+  /** The follow camera's current orbit azimuth (yaw about world up) — for saving the camera angle. */
+  getFollowAzimuth(): number {
+    return this.cameraController.getAzimuth();
   }
 
   /** Continuous in-game time of day in hours (0–24, fractional) — for smooth consumers (sun/sky). */

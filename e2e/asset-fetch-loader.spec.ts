@@ -145,6 +145,22 @@ test.describe('asset loader', () => {
     expect(requested.slice(1).sort()).toEqual(['models-bbbb.zip', 'others-eeee.zip', 'textures-cccc.zip']);
   });
 
+  test('resumes offline from the cached manifest, data probe and cacheable chunks', async ({ page }) => {
+    await mockNetwork(page);
+    const warm = await run(page); // warms the main cache, the manifest and the data probe
+    expect(warm.keys).toHaveLength(3);
+
+    await page.unroute(MANIFEST_URL);
+    await page.unroute(`${DIR}/*.zip`);
+    await page.route(MANIFEST_URL, (route) => route.abort());
+    await page.route(`${DIR}/*.zip`, (route) => route.abort());
+    const offline = await run(page);
+
+    expect(offline.delivered).toHaveLength(4); // every group still delivered to the sink
+    expect(offline.statuses.filter((s) => s === 'cached')).toHaveLength(4); // manifest, probe + 3 cached groups
+    expect(offline.keys).toHaveLength(3); // the main cache was not wiped by the network drop
+  });
+
   test('invalidates cached chunks no longer in the manifest', async ({ page }) => {
     await mockNetwork(page);
     const remaining = await page.evaluate(

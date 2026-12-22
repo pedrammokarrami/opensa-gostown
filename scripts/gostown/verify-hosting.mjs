@@ -70,7 +70,11 @@ if (manifest) {
       let record = await check(`${group}:${chunk.file}`, url, true);
       // A newly pushed jsDelivr branch fetches its files on demand; give it a few tries.
       const attempts = isRaw(url) ? 3 : 12;
-      for (let attempt = 1; attempt <= attempts && record && record.status !== 200 && record.status !== 206; attempt += 1) {
+      for (
+        let attempt = 1;
+        attempt <= attempts && record && record.status !== 200 && record.status !== 206;
+        attempt += 1
+      ) {
         await wait(isRaw(url) ? 2000 : 4000);
         record = await check(`${group}:${chunk.file} (retry ${attempt})`, url, true);
       }
