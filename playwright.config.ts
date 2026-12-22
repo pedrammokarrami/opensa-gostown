@@ -30,7 +30,8 @@ export default defineConfig({
       command: 'npm run serve:static',
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
-      url: `http://localhost:${STATIC_PORT}/viewer/objects/wattspark1_lae2.dff`,
+      // A health endpoint, not a viewer fixture: `static/` is gitignored and GTA-derived fixtures are absent in CI.
+      url: `http://localhost:${STATIC_PORT}/health`,
     },
     {
       command: `npm run dev -- --mode e2e --port ${APP_PORT} --strictPort`,

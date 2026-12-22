@@ -12,6 +12,14 @@ const serve = sirv('static', { dev: true });
 
 createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*'); // the app (Vite :5173) fetches this origin cross-port
+  if (req.url === '/health') {
+    // Readiness probe for Playwright: works even when no GTA-derived viewer fixtures are present (CI).
+    res.statusCode = 200;
+    res.setHeader('content-type', 'text/plain');
+    res.end('ok');
+
+    return;
+  }
   serve(req, res, () => {
     res.statusCode = 404;
     res.end('Not found');
