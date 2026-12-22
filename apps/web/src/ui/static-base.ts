@@ -35,5 +35,6 @@ export function staticBase(): string {
   return base.trim().replace(/\/+$/, '');
 }
 
-/** Where the Gostown demo's built archives are hosted by default (jsDelivr: JSON MIME + CORS). */
-const DEFAULT_STATIC_URL = 'https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5/static';
+/** Where the Gostown demo's built archives are hosted by default: the manifest is read from raw (always fresh),
+ *  and each chunk in it carries its own jsDelivr CDN url. */
+const DEFAULT_STATIC_URL = 'https://raw.githubusercontent.com/pedrammokarrami/opensa-gostown/assets5/static';

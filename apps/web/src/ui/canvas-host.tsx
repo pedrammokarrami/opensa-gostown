@@ -80,6 +80,7 @@ import {
 import type { DebugActions } from './debug/debug-overlay';
 
 import { GAME_CONFIG, type GameId, HUMAN_HALF_EXTENTS } from '../game-config';
+import { readSavedGame, writeSavedGame } from '../game-save';
 import { isTouchDevice } from './controls/is-touch-device';
 import { TouchControls } from './controls/touch-controls';
 import { DebugOverlay } from './debug/debug-overlay';
@@ -362,6 +363,13 @@ function bootstrap(
 ): Promise<Bootstrap> {
   bootstrapped ??= (async (): Promise<Bootstrap> => {
     const config = GAME_CONFIG[gameId];
+    // Restore the previous session (player position/facing, camera angle, clock, weather) when one exists.
+    const saved = readSavedGame(gameId);
+    const savedWeather = WEATHER_NAMES.indexOf(config.loadGame.weather);
+    const restoreWeather =
+      saved && Number.isInteger(saved.weather) && saved.weather >= 0 && saved.weather < WEATHER_NAMES.length
+        ? saved.weather
+        : savedWeather;
     const game = Game.getInstance(canvas, {
       camera: {
         followDistance: 7,
@@ -542,13 +550,14 @@ function bootstrap(
     await game.init();
     // Corona Points live on GLOW_LAYER (excluded from the SSAO normal prepass) — the camera must see it.
     game.getCamera().layers.enable(GLOW_LAYER);
-    // Single source of truth for where the player starts: the game's spawn seeds the initial collision zone
-    // (so there's ground under the drop) AND the player capsule. Clock/weather are load/session params.
-    const spawn = config.playerSpawn;
+    // Single source of truth for where the player starts: a saved session resumes where it left off, else
+    // the game's spawn. This seeds the initial collision zone AND the player capsule. Clock/weather are
+    // load/session params.
+    const spawn = saved?.player ?? config.playerSpawn;
     await game.loadGame(spawn, {
       radius: config.loadGame.radius,
-      startMinutes: config.loadGame.startMinutes,
-      weather: WEATHER_NAMES.indexOf(config.loadGame.weather),
+      startMinutes: saved?.clockMinutes ?? config.loadGame.startMinutes,
+      weather: restoreWeather,
     });
 
     // The model is native GTA model-space (up = +Y); `orientCharacter` stands it up in GTA Z-up under a
@@ -589,6 +598,10 @@ function bootstrap(
     const animation = new AnimationController(player, clips, character.bonesByName, character.skeleton?.bones[0]?.name);
     animation.play('idle_stance', 0);
     const animationSystem = new CharacterAnimationSystem(animation, character.playerEid, player, game.getConfig());
+    if (saved) {
+      animationSystem.faceTo(saved.facing); // resume facing the way the saved session did
+      game.setFollowAzimuth(saved.cameraAzimuth); // …and the camera angle
+    }
     game.addSystem(animationSystem);
 
     // Stream map cells around the player (full models near, LODs ringing out).
@@ -1045,6 +1058,36 @@ function bootstrap(
       weatherList: () => WEATHERS,
       worldLight: () => game.getConfig().graphics.worldLight,
     };
+
+    // Save the session (player position/facing, camera angle, clock, weather) every couple of seconds and
+    // when the page is hidden/unloaded, so a reload resumes where the player was instead of the spawn.
+    let lastSaveAt = 0;
+    const persistSave = (): void => {
+      writeSavedGame({
+        cameraAzimuth: game.getFollowAzimuth(),
+        clockMinutes: game.getTime(),
+        facing: animationSystem.getFacing(),
+        game: gameId,
+        player: character.viewOf(),
+        savedAt: Date.now(),
+        weather: game.getWeather(),
+      });
+      lastSaveAt = performance.now();
+    };
+    game.addSystem({
+      name: 'save-state',
+      update(): void {
+        if (performance.now() - lastSaveAt >= 2000) {
+          persistSave();
+        }
+      },
+    });
+    window.addEventListener('pagehide', persistSave);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        persistSave();
+      }
+    });
 
     // On a touch device, add an on-screen-controls input source (the overlay drives it); the combiner merges
     // it with keyboard/mouse, so a 2-in-1 keeps both (plan 055).

@@ -9,7 +9,10 @@ export interface RenderContext {
 /** Create the renderer/scene/camera the engine owns, bound to a canvas element. */
 export function createRenderContext(canvas: HTMLCanvasElement): RenderContext {
   const renderer = new WebGLRenderer({ antialias: true, canvas });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  // Phones report DPR 2–3; rendering full DPR with post-FX is fill-rate bound, so cap coarse-pointer devices
+  // lower while keeping the desktop look unchanged.
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
 
   const width = canvas.clientWidth || canvas.width;
   const height = canvas.clientHeight || canvas.height;

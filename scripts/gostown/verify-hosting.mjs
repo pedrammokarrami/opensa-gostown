@@ -17,6 +17,7 @@ const chunkBase = manifestUrl.replace(/\/[^/]*$/, '');
 
 const evidence = { at: new Date().toISOString(), checks: [], errors: [], manifestUrl, ok: true, version };
 const wait = (ms) => new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
+const isRaw = (url) => url.startsWith('https://raw.githubusercontent.com/');
 
 async function check(name, url, range = false) {
   try {
@@ -68,8 +69,9 @@ if (manifest) {
       const url = chunk.url || `${chunkBase}/${chunk.file}`;
       let record = await check(`${group}:${chunk.file}`, url, true);
       // A newly pushed jsDelivr branch fetches its files on demand; give it a few tries.
-      for (let attempt = 1; attempt <= 12 && record && record.status !== 200 && record.status !== 206; attempt += 1) {
-        await wait(4000);
+      const attempts = isRaw(url) ? 3 : 12;
+      for (let attempt = 1; attempt <= attempts && record && record.status !== 200 && record.status !== 206; attempt += 1) {
+        await wait(isRaw(url) ? 2000 : 4000);
         record = await check(`${group}:${chunk.file} (retry ${attempt})`, url, true);
       }
       if (!record || (record.status !== 200 && record.status !== 206)) {
@@ -77,11 +79,16 @@ if (manifest) {
       } else if (!record.type.includes('zip') && !record.type.includes('octet-stream')) {
         evidence.errors.push(`chunk type ${chunk.file}: ${record.type}`);
       }
-      // raw.githubusercontent.com answers the browser fetch (verified there) but does not expose an
-      // Access-Control-Allow-Origin header here, so only jsDelivr URLs are required to show it.
-      if (record && !record.cors && !record.url.startsWith('https://raw.githubusercontent.com/')) {
-        evidence.ok = false;
-        evidence.errors.push(`no CORS header on ${chunk.file}`);
+      if (url.startsWith('https://cdn.jsdelivr.net/')) {
+        // jsDelivr limits: 20MB per file and 50MB per package (branch).
+        if (!record?.cors) {
+          evidence.ok = false;
+          evidence.errors.push(`no CORS header on ${chunk.file}`);
+        }
+        if (chunk.bytes > 20 * 1024 * 1024) {
+          evidence.ok = false;
+          evidence.errors.push(`chunk over jsDelivr 20MB limit ${chunk.file}: ${chunk.bytes}`);
+        }
       }
       const total = record?.range ? Number(record.range.split('/')[1]) : Number(record?.length || 0);
       if (record && total && total !== chunk.bytes) {
@@ -96,7 +103,9 @@ if (!manifestRecord || !/application\/json/i.test(manifestRecord.type)) {
   evidence.ok = false;
   evidence.errors.push(`manifest content-type: ${manifestRecord?.type ?? 'no 200 response'}`);
 }
-if (manifestRecord && !manifestRecord.cors) {
+// raw.githubusercontent.com answers the browser fetch without exposing an Access-Control-Allow-Origin
+// header to node, so CORS is only required for jsDelivr URLs.
+if (manifestRecord && !manifestRecord.cors && !isRaw(manifestUrl)) {
   evidence.ok = false;
   evidence.errors.push('manifest has no CORS header');
 }

@@ -1,23 +1,25 @@
 name: gostown assets
 
 # Build the public Gostown Paradise chunks from its Internet Archive installer and
-# publish them (with the manifest) to the `assets` branch, served by jsDelivr with
-# JSON MIME and CORS. Every chunk is then fetched over HTTP to verify it.
-# Nothing is committed to the main branch; the game files are never uploaded.
+# publish them across fresh jsDelivr CDN branches (each <=48MB, every file <=19MB);
+# the manifest alone stays on the stable `assets` branch, served from raw. Every
+# chunk is fetched over HTTP to verify it. Nothing is committed to the main branch;
+# the game files are never uploaded.
 on:
   push:
-    branches: ['fix/gta-sa-opensa-static-base']
+    branches: ['fix/gta-sa-opensa-static-base', 'fix/gostown-runtime-acceptance']
     paths:
       - '.github/workflows/gostown-assets.yml'
       - 'apps/web/src/game-config.tsx'
       - 'apps/web/src/ui/static-base.ts'
       - 'package.json'
+      - 'scripts/game-build/chunk.ts'
       - 'scripts/gostown/**'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: gostown-assets2
+  group: gostown-assets3
   cancel-in-progress: false
 jobs:
   build:
@@ -73,9 +75,6 @@ jobs:
           tail -5 game-src/gostown/data/gta.dat || true
       - name: Build the Gostown archives
         run: npm run build:game:gostown
-      - name: Point every chunk at its raw GitHub URL
-        run: |
-          node -e "const fs=require('fs'); const p='static/games/gostown-0.2.0/manifest.json'; const m=JSON.parse(fs.readFileSync(p,'utf8')); const base='https://raw.githubusercontent.com/'+process.env.GITHUB_REPOSITORY+'/assets5/static/games/gostown-0.2.0/'; let n=0; for (const cs of Object.values(m.chunks)) for (const c of cs) { c.url=base+c.file; n++; } fs.writeFileSync(p, JSON.stringify(m,null,2)); console.log('chunks on raw:', n);"
       - name: Print the Gostown inspection (always)
         if: always()
         run: cat /tmp/gostown-inspect.txt || true
@@ -95,20 +94,16 @@ jobs:
         if: always()
         run: |
           node -e "const m=require('./static/games/gostown-0.2.0/manifest.json'); for (const [g,cs] of Object.entries(m.chunks)) console.log(g, cs.length, 'chunk(s),', cs.reduce((s,c)=>s+c.bytes,0), 'bytes:', cs.map(c=>c.file).join(' '));"
-      - name: Publish the chunks to the assets branch (jsDelivr)
+      - name: Publish the chunks across jsDelivr branches and the manifest on assets5
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan assets5
-          git reset
-          git add -f static/games/gostown-0.2.0
-          git commit --no-verify -m "chore: publish gostown paradise 0.2.0 chunks"
-          git push --no-verify origin HEAD:assets5 --force
-      - name: Verify the jsDelivr manifest and every chunk over HTTP
+          node scripts/gostown/publish-hosting.mjs static/games/gostown-0.2.0/manifest.json | tee /tmp/publish-evidence.json
+      - name: Verify the hosted manifest and every chunk over HTTP
         run: |
           set -euo pipefail
-          node scripts/gostown/verify-hosting.mjs "https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@assets5/static/games/gostown-0.2.0/manifest.json" | tee /tmp/hosting-evidence.txt
+          node scripts/gostown/verify-hosting.mjs "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/assets5/static/games/gostown-0.2.0/manifest.json" | tee /tmp/hosting-evidence.txt
       - name: Keep the hosting evidence
         if: always()
         uses: actions/upload-artifact@v4

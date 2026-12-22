@@ -119,6 +119,11 @@ export class CameraController {
     this.controls.target.copy(center);
   }
 
+  /** Current follow-orbit azimuth (yaw about world up) — for saving the camera angle. */
+  getAzimuth(): number {
+    return this.azimuth;
+  }
+
   /** Current live follow distance (wheel zoom included) — for the debug "current" readout. */
   getDistance(): number {
     return this.distance;

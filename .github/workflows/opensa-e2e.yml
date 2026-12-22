@@ -1,0 +1,37 @@
+name: e2e
+
+# Real browser checks (Playwright: shell, touch controls, asset loader, viewer) + a production web build.
+# Uses the committed viewer fixtures and mocked manifests, so it needs no GTA game files.
+on:
+  push:
+    branches: ['fix/gta-sa-opensa-static-base', 'fix/gostown-runtime-acceptance']
+  workflow_dispatch:
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  playwright:
+    name: Build, lint and Playwright
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - name: Install the Playwright Chromium browser
+        run: npx playwright install --with-deps chromium
+      - name: Run the Playwright suite
+        run: npm run e2e
+      - name: Keep Playwright traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 14
