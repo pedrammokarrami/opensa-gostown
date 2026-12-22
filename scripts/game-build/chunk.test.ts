@@ -49,6 +49,14 @@ describe('chunkByHash', () => {
       expect(chunks[0].map((e) => e.name)).toEqual(['only.txd']);
     });
 
+    it('isolates an entry larger than the max instead of shattering the group', () => {
+      const entries = [{ name: 'huge', size: 1200 }, ...sized(['a', 'b', 'c'], 10)];
+      const chunks = chunkByHash(entries, 100, 1000);
+      expect(chunks).toHaveLength(2);
+      expect(chunks[0].map((e) => e.name)).toEqual(['huge']);
+      expect(chunks.flat().map((e) => e.name).sort()).toEqual(['a', 'b', 'c', 'huge']);
+    });
+
     it('places every entry exactly once across the chunks', () => {
       const entries = sized(['alpha', 'beta', 'gamma', 'delta', 'epsilon'], 40); // 200 / 100 → 2
       const names = chunkByHash(entries, 100)

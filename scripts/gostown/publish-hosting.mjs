@@ -40,16 +40,11 @@ function pushOrphanBranch(branch, files, message) {
 
 const groups = [];
 let current = { bytes: 0, files: [] };
-const rawChunks = [];
 let chunkCount = 0;
 
 for (const chunks of Object.values(manifest.chunks)) {
   for (const chunk of chunks) {
     chunkCount += 1;
-    if (chunk.bytes > FILE_LIMIT) {
-      rawChunks.push(chunk);
-      continue;
-    }
     if (current.bytes + chunk.bytes > BRANCH_BUDGET && current.files.length > 0) {
       groups.push(current);
       current = { bytes: 0, files: [] };
@@ -63,20 +58,27 @@ if (current.files.length > 0) {
 }
 
 const published = [];
+const rawChunks = [];
 for (let index = 0; index < groups.length; index += 1) {
   const branch = `assets5-${runId}-${index}`;
   const group = groups[index];
   const files = group.files.map((chunk) => `${dir}${chunk.file}`);
   pushOrphanBranch(branch, files, `chore: publish gostown chunks ${branch}`);
   for (const chunk of group.files) {
-    chunk.url = `https://cdn.jsdelivr.net/gh/${repo}@${branch}/${dir}${chunk.file}`;
+    // A file over jsDelivr's 20MB per-file limit is served from raw on its own branch (the file is there).
+    if (chunk.bytes > FILE_LIMIT) {
+      rawChunks.push(chunk.file);
+      chunk.url = `https://raw.githubusercontent.com/${repo}/${branch}/${dir}${chunk.file}`;
+    } else {
+      chunk.url = `https://cdn.jsdelivr.net/gh/${repo}@${branch}/${dir}${chunk.file}`;
+    }
   }
-  published.push({ branch, bytes: group.bytes, files: group.files.length });
-}
-
-for (const chunk of rawChunks) {
-  chunk.url = `https://raw.githubusercontent.com/${repo}/assets5/${dir}${chunk.file}`;
-  published.push({ branch: 'raw', bytes: chunk.bytes, files: 1 });
+  published.push({
+    branch,
+    bytes: group.bytes,
+    files: group.files.length,
+    raw: group.files.filter((chunk) => chunk.bytes > FILE_LIMIT).map((chunk) => chunk.file),
+  });
 }
 
 writeFileSync(absManifest, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');

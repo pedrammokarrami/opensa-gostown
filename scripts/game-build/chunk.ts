@@ -24,10 +24,17 @@ export function chunkByHash<T extends { name: string; size: number }>(
   targetBytes = TARGET_CHUNK_BYTES,
   maxBytes = MAX_CHUNK_BYTES,
 ): T[][] {
-  const total = entries.reduce((sum, entry) => sum + entry.size, 0);
+  // An entry larger than maxBytes cannot be balanced with others: give it a chunk of its own, otherwise its
+  // hash bucket stays overweight until it lands alone, splitting the group into hundreds of tiny chunks.
+  const oversized = entries.filter((entry) => entry.size > maxBytes).map((entry) => [entry]);
+  const regular = entries.filter((entry) => entry.size <= maxBytes);
+  if (regular.length === 0) {
+    return oversized;
+  }
+  const total = regular.reduce((sum, entry) => sum + entry.size, 0);
   const bucketsFor = (count: number): T[][] => {
     const buckets: T[][] = Array.from({ length: count }, () => []);
-    for (const entry of entries) {
+    for (const entry of regular) {
       buckets[fnv1a(entry.name) % count].push(entry);
     }
 
@@ -40,14 +47,14 @@ export function chunkByHash<T extends { name: string; size: number }>(
     const overweight = buckets.filter((bucket) => sizeOf(bucket) > maxBytes);
     // A bucket holding one oversized entry cannot be split by name — leave it for its own URL.
     const unsplittable = overweight.every((bucket) => bucket.length === 1);
-    if (overweight.length === 0 || unsplittable || count >= entries.length) {
+    if (overweight.length === 0 || unsplittable || count >= regular.length) {
       break;
     }
-    count = Math.min(entries.length, count + Math.max(1, Math.ceil(count / 4)));
+    count = Math.min(regular.length, count + Math.max(1, Math.ceil(count / 4)));
     buckets = bucketsFor(count);
   }
 
-  return buckets.filter((bucket) => bucket.length > 0);
+  return [...oversized, ...buckets.filter((bucket) => bucket.length > 0)];
 }
 
 /** Number of chunks for a group of `totalBytes` (at least one). */
