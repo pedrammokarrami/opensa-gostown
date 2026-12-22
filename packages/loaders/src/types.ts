@@ -56,14 +56,6 @@ export interface AssetSink {
   addFiles(chunkId: string, entries: Iterable<readonly [string, Uint8Array]>): Promise<void> | void;
 }
 
-/** One byte-range piece of a chunk split for hosts with a per-file size limit. */
-export interface ChunkPart {
-  /** Part size in bytes. */
-  bytes: number;
-  /** Absolute URL of the part file. */
-  url: string;
-}
-
 /** One chunk as recorded in `manifest.json` (mirrors the build's `ChunkInfo`). */
 export interface ChunkInfo {
   /** Compressed chunk size in bytes (the download size). */
@@ -81,6 +73,14 @@ export interface ChunkInfo {
   parts?: ChunkPart[];
   /** Absolute URL when the chunk is hosted elsewhere (e.g. an oversized chunk on raw GitHub). */
   url?: string;
+}
+
+/** One byte-range piece of a chunk split for hosts with a per-file size limit. */
+export interface ChunkPart {
+  /** Part size in bytes. */
+  bytes: number;
+  /** Absolute URL of the part file. */
+  url: string;
 }
 
 /** Per-chunk lifecycle status reported on the `chunk` event. */

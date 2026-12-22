@@ -76,7 +76,7 @@ function parseChunk(value: unknown, where: string): ChunkInfo {
   }
   const chunk: ChunkInfo = { bytes, cached, entries, file, hash };
   if (url !== undefined) {
-    chunk.url = url as string;
+    chunk.url = url;
   }
   if (parts !== undefined) {
     chunk.parts = (parts as unknown[]).map((part, index) => parsePart(part, `${where}.parts[${index}]`));

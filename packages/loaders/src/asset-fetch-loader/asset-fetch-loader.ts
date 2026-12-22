@@ -143,10 +143,7 @@ export class AssetFetchLoader implements AssetLoader {
       parts.map(async (part, index) => {
         const response = await fetch(part.url);
         if (!response.ok || !response.body) {
-          throw new HttpError(
-            `chunk part fetch failed: ${chunk.file}#${index} (${response.status})`,
-            response.status,
-          );
+          throw new HttpError(`chunk part fetch failed: ${chunk.file}#${index} (${response.status})`, response.status);
         }
         const reader = response.body.getReader();
         const pieces: Uint8Array[] = [];

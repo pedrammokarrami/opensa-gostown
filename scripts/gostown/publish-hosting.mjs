@@ -50,7 +50,7 @@ for (const chunks of Object.values(manifest.chunks)) {
     }
     const bytes = readFileSync(join(outDir, chunk.file));
     const parts = [];
-    for (let offset = 0, index = 0; offset < bytes.length; offset += PART_BYTES, index += 1) {
+    for (let index = 0, offset = 0; offset < bytes.length; index += 1, offset += PART_BYTES) {
       const partFile = `${chunk.file}.part${index}`;
       const partBytes = bytes.subarray(offset, offset + PART_BYTES);
       writeFileSync(join(outDir, partFile), partBytes);
@@ -84,9 +84,7 @@ for (let index = 0; index < groups.length; index += 1) {
   const branch = `assets5-${runId}-${index}`;
   const group = groups[index];
   const files = group.files.flatMap((chunk) =>
-    partFiles.has(chunk.file)
-      ? partFiles.get(chunk.file).map((part) => `${dir}${part.file}`)
-      : [`${dir}${chunk.file}`],
+    partFiles.has(chunk.file) ? partFiles.get(chunk.file).map((part) => `${dir}${part.file}`) : [`${dir}${chunk.file}`],
   );
   pushOrphanBranch(branch, files, `chore: publish gostown chunks ${branch}`);
   for (const chunk of group.files) {
