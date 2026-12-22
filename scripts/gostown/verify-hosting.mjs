@@ -66,37 +66,51 @@ if (manifest) {
   for (const [group, chunks] of Object.entries(manifest.chunks || {})) {
     evidence.manifest.groups[group] = chunks.length;
     for (const chunk of chunks) {
-      const url = chunk.url || `${chunkBase}/${chunk.file}`;
-      let record = await check(`${group}:${chunk.file}`, url, true);
-      // A newly pushed jsDelivr branch fetches its files on demand; give it a few tries.
-      const attempts = isRaw(url) ? 3 : 12;
-      for (
-        let attempt = 1;
-        attempt <= attempts && record && record.status !== 200 && record.status !== 206;
-        attempt += 1
-      ) {
-        await wait(isRaw(url) ? 2000 : 4000);
-        record = await check(`${group}:${chunk.file} (retry ${attempt})`, url, true);
-      }
-      if (!record || (record.status !== 200 && record.status !== 206)) {
-        evidence.ok = false;
-      } else if (!record.type.includes('zip') && !record.type.includes('octet-stream')) {
-        evidence.errors.push(`chunk type ${chunk.file}: ${record.type}`);
-      }
-      if (url.startsWith('https://cdn.jsdelivr.net/')) {
-        // jsDelivr limits: 20MB per file and 50MB per package (branch).
-        if (!record?.cors) {
-          evidence.ok = false;
-          evidence.errors.push(`no CORS header on ${chunk.file}`);
-        }
-        if (chunk.bytes > 20 * 1024 * 1024) {
-          evidence.ok = false;
-          evidence.errors.push(`chunk over jsDelivr 20MB limit ${chunk.file}: ${chunk.bytes}`);
+      const files = chunk.parts?.length
+        ? chunk.parts.map((part, index) => ({
+            bytes: part.bytes,
+            name: `${chunk.file}#${index}`,
+            url: part.url,
+          }))
+        : [{ bytes: chunk.bytes, name: chunk.file, url: chunk.url || `${chunkBase}/${chunk.file}` }];
+      if (chunk.parts?.length) {
+        const sum = chunk.parts.reduce((total, part) => total + part.bytes, 0);
+        if (sum !== chunk.bytes) {
+          evidence.errors.push(`part sizes ${chunk.file}: ${sum}, manifest ${chunk.bytes}`);
         }
       }
-      const total = record?.range ? Number(record.range.split('/')[1]) : Number(record?.length || 0);
-      if (record && total && total !== chunk.bytes) {
-        evidence.errors.push(`size mismatch ${chunk.file}: ${total}, manifest ${chunk.bytes}`);
+      for (const file of files) {
+        let record = await check(`${group}:${file.name}`, file.url, true);
+        // A newly pushed jsDelivr branch fetches its files on demand; give it a few tries.
+        const attempts = isRaw(file.url) ? 3 : 12;
+        for (
+          let attempt = 1;
+          attempt <= attempts && record && record.status !== 200 && record.status !== 206;
+          attempt += 1
+        ) {
+          await wait(isRaw(file.url) ? 2000 : 4000);
+          record = await check(`${group}:${file.name} (retry ${attempt})`, file.url, true);
+        }
+        if (!record || (record.status !== 200 && record.status !== 206)) {
+          evidence.ok = false;
+        } else if (!record.type.includes('zip') && !record.type.includes('octet-stream')) {
+          evidence.errors.push(`chunk type ${file.name}: ${record.type}`);
+        }
+        if (file.url.startsWith('https://cdn.jsdelivr.net/')) {
+          // jsDelivr limits: 20MB per file and 50MB per package (branch).
+          if (!record?.cors) {
+            evidence.ok = false;
+            evidence.errors.push(`no CORS header on ${file.name}`);
+          }
+          if (file.bytes > 20 * 1024 * 1024) {
+            evidence.ok = false;
+            evidence.errors.push(`file over jsDelivr 20MB limit ${file.name}: ${file.bytes}`);
+          }
+        }
+        const total = record?.range ? Number(record.range.split('/')[1]) : Number(record?.length || 0);
+        if (record && total && total !== file.bytes) {
+          evidence.errors.push(`size mismatch ${file.name}: ${total}, manifest ${file.bytes}`);
+        }
       }
     }
   }

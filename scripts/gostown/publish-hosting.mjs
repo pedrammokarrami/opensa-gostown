@@ -1,12 +1,12 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 // Publish the built Gostown chunks for fast CDN loading: jsDelivr refuses packages over 50MB and files over
-// 20MB, so the chunks are split across fresh orphan branches (each <= 48MB of files, each file <= 19MB).
-// Fresh branch names per run avoid jsDelivr's 12h branch cache. A file over the per-file limit falls back to
-// raw.githubusercontent.com (100MB limit). The manifest is pushed alone to the stable `assets5` branch and
-// served from raw so clients always read the fresh chunk URLs.
+// 20MB, so the chunks are split across fresh orphan branches (each <= 48MB of files, each file <= 19MB)
+// and a chunk over the per-file limit is split into byte-range parts the client concatenates.
+// Fresh branch names per run avoid jsDelivr's 12h branch cache. The manifest is pushed alone to the stable
+// `assets5` branch and served from raw so clients always read the fresh chunk URLs.
 // Usage: node scripts/gostown/publish-hosting.mjs <manifest-path>
 
 const repo = process.env.GITHUB_REPOSITORY;
@@ -16,11 +16,13 @@ if (!repo) {
   throw new Error('GITHUB_REPOSITORY is required');
 }
 const absManifest = resolve(manifestPath);
+const outDir = dirname(absManifest);
 const manifest = JSON.parse(readFileSync(absManifest, 'utf8'));
 const version = manifest.version;
 const dir = `static/games/${version}/`;
 
-const FILE_LIMIT = 19 * 1024 * 1024; // < jsDelivr's 20MB per-file limit
+const FILE_LIMIT = 19 * 1024 * 1024; // hold every published file under jsDelivr's 20MB limit
+const PART_BYTES = 15 * 1024 * 1024; // split an oversized chunk into parts under the limit
 const BRANCH_BUDGET = 48 * 1024 * 1024; // < jsDelivr's 50MB package limit
 
 function git(...args) {
@@ -36,6 +38,26 @@ function pushOrphanBranch(branch, files, message) {
   git('add', '-f', ...files);
   git('commit', '--no-verify', '-m', message);
   git('push', '--no-verify', 'origin', `HEAD:${branch}`, '--force');
+}
+
+// A chunk over jsDelivr's 20MB per-file limit is split into byte-range parts (each under the limit);
+// the client downloads the parts and concatenates them before verifying the whole zip.
+const partFiles = new Map();
+for (const chunks of Object.values(manifest.chunks)) {
+  for (const chunk of chunks) {
+    if (chunk.bytes <= FILE_LIMIT) {
+      continue;
+    }
+    const bytes = readFileSync(join(outDir, chunk.file));
+    const parts = [];
+    for (let offset = 0, index = 0; offset < bytes.length; offset += PART_BYTES, index += 1) {
+      const partFile = `${chunk.file}.part${index}`;
+      const partBytes = bytes.subarray(offset, offset + PART_BYTES);
+      writeFileSync(join(outDir, partFile), partBytes);
+      parts.push({ bytes: partBytes.length, file: partFile });
+    }
+    partFiles.set(chunk.file, parts);
+  }
 }
 
 const groups = [];
@@ -58,17 +80,23 @@ if (current.files.length > 0) {
 }
 
 const published = [];
-const rawChunks = [];
 for (let index = 0; index < groups.length; index += 1) {
   const branch = `assets5-${runId}-${index}`;
   const group = groups[index];
-  const files = group.files.map((chunk) => `${dir}${chunk.file}`);
+  const files = group.files.flatMap((chunk) =>
+    partFiles.has(chunk.file)
+      ? partFiles.get(chunk.file).map((part) => `${dir}${part.file}`)
+      : [`${dir}${chunk.file}`],
+  );
   pushOrphanBranch(branch, files, `chore: publish gostown chunks ${branch}`);
   for (const chunk of group.files) {
-    // A file over jsDelivr's 20MB per-file limit is served from raw on its own branch (the file is there).
-    if (chunk.bytes > FILE_LIMIT) {
-      rawChunks.push(chunk.file);
-      chunk.url = `https://raw.githubusercontent.com/${repo}/${branch}/${dir}${chunk.file}`;
+    const parts = partFiles.get(chunk.file);
+    if (parts) {
+      chunk.parts = parts.map((part) => ({
+        bytes: part.bytes,
+        url: `https://cdn.jsdelivr.net/gh/${repo}@${branch}/${dir}${part.file}`,
+      }));
+      delete chunk.url;
     } else {
       chunk.url = `https://cdn.jsdelivr.net/gh/${repo}@${branch}/${dir}${chunk.file}`;
     }
@@ -76,8 +104,8 @@ for (let index = 0; index < groups.length; index += 1) {
   published.push({
     branch,
     bytes: group.bytes,
-    files: group.files.length,
-    raw: group.files.filter((chunk) => chunk.bytes > FILE_LIMIT).map((chunk) => chunk.file),
+    files: files.length,
+    split: group.files.filter((chunk) => partFiles.has(chunk.file)).map((chunk) => chunk.file),
   });
 }
 
@@ -93,7 +121,7 @@ console.log(
       branches: published,
       chunkCount,
       manifest: `https://raw.githubusercontent.com/${repo}/assets5/${dir}manifest.json`,
-      rawChunks: rawChunks.map((chunk) => chunk.file),
+      splitChunks: [...partFiles.keys()],
       version,
     },
     null,

@@ -2,7 +2,7 @@
  * Manifest parsing + URL helpers (pure). The build writes `manifest.json` next to the chunk zips, so a
  * chunk's URL is the manifest's directory + the chunk file name.
  */
-import type { ChunkInfo, GroupChunk, GroupName, Manifest } from './types';
+import type { ChunkInfo, ChunkPart, GroupChunk, GroupName, Manifest } from './types';
 
 /** The groups in load order (config/world/geometry first, then the heavy HD textures last). */
 export const GROUP_NAMES: readonly GroupName[] = ['data', 'others', 'models', 'textures'];
@@ -62,17 +62,34 @@ function parseChunk(value: unknown, where: string): ChunkInfo {
   if (!isRecord(value)) {
     throw new Error(`manifest ${where} is not an object`);
   }
-  const { bytes, cached, entries, file, hash, url } = value;
+  const { bytes, cached, entries, file, hash, parts, url } = value;
   if (
     typeof bytes !== 'number' ||
     typeof cached !== 'boolean' ||
     typeof entries !== 'number' ||
     typeof file !== 'string' ||
     typeof hash !== 'string' ||
-    (url !== undefined && typeof url !== 'string')
+    (url !== undefined && typeof url !== 'string') ||
+    (parts !== undefined && !Array.isArray(parts))
   ) {
     throw new Error(`manifest ${where} has invalid fields`);
   }
+  const chunk: ChunkInfo = { bytes, cached, entries, file, hash };
+  if (url !== undefined) {
+    chunk.url = url as string;
+  }
+  if (parts !== undefined) {
+    chunk.parts = (parts as unknown[]).map((part, index) => parsePart(part, `${where}.parts[${index}]`));
+  }
 
-  return url ? { bytes, cached, entries, file, hash, url } : { bytes, cached, entries, file, hash };
+  return chunk;
+}
+
+/** Parse + validate one byte-range part of a split chunk. */
+function parsePart(value: unknown, where: string): ChunkPart {
+  if (!isRecord(value) || typeof value.bytes !== 'number' || typeof value.url !== 'string') {
+    throw new Error(`manifest ${where} has invalid fields`);
+  }
+
+  return { bytes: value.bytes, url: value.url };
 }

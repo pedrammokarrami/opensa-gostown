@@ -125,6 +125,56 @@ export class AssetFetchLoader implements AssetLoader {
   }
 
   private async download(url: string, chunk: GroupChunk, tracker: ProgressTracker): Promise<Uint8Array<ArrayBuffer>> {
+    const bytes =
+      chunk.parts && chunk.parts.length > 0
+        ? await this.downloadParts(chunk, tracker)
+        : await this.downloadUrl(url, chunk, tracker);
+    await verify(bytes, chunk, this.config.verifyHash ?? false);
+
+    return bytes;
+  }
+
+  /** Download a split chunk's byte-range parts in parallel and concatenate them in order. */
+  private async downloadParts(chunk: GroupChunk, tracker: ProgressTracker): Promise<Uint8Array<ArrayBuffer>> {
+    const parts = chunk.parts ?? [];
+    const buffers: Uint8Array[] = [];
+    let received = 0;
+    await Promise.all(
+      parts.map(async (part, index) => {
+        const response = await fetch(part.url);
+        if (!response.ok || !response.body) {
+          throw new HttpError(
+            `chunk part fetch failed: ${chunk.file}#${index} (${response.status})`,
+            response.status,
+          );
+        }
+        const reader = response.body.getReader();
+        const pieces: Uint8Array[] = [];
+        let length = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) {
+            break;
+          }
+          pieces.push(value);
+          length += value.length;
+          received += value.length;
+          tracker.set(chunk.file, Math.min(received, chunk.bytes));
+          this.emitChunk(chunk, 'downloading', Math.min(received, chunk.bytes));
+          this.events.emit('progress', tracker.snapshot());
+        }
+        buffers[index] = concat(pieces, length);
+      }),
+    );
+
+    return concat(buffers, received);
+  }
+
+  private async downloadUrl(
+    url: string,
+    chunk: GroupChunk,
+    tracker: ProgressTracker,
+  ): Promise<Uint8Array<ArrayBuffer>> {
     const response = await fetch(url);
     if (!response.ok || !response.body) {
       throw new HttpError(`chunk fetch failed: ${chunk.file} (${response.status})`, response.status);
@@ -143,10 +193,8 @@ export class AssetFetchLoader implements AssetLoader {
       this.emitChunk(chunk, 'downloading', received);
       this.events.emit('progress', tracker.snapshot());
     }
-    const bytes = concat(parts, received);
-    await verify(bytes, chunk, this.config.verifyHash ?? false);
 
-    return bytes;
+    return concat(parts, received);
   }
 
   private emitChunk(chunk: GroupChunk, status: AssetLoaderEvents['chunk']['status'], loadedBytes: number): void {
