@@ -99,7 +99,11 @@ if (manifest) {
 }
 
 const manifestRecord = evidence.checks.find((item) => item.name.startsWith('manifest#') && item.status === 200);
-if (!manifestRecord || !/application\/json/i.test(manifestRecord.type)) {
+// raw.githubusercontent.com serves .json as text/plain (without a CORS header to node); jsDelivr serves JSON + CORS.
+const manifestTypeOk =
+  manifestRecord &&
+  (/application\/json/i.test(manifestRecord.type) || (isRaw(manifestUrl) && /text\/plain/i.test(manifestRecord.type)));
+if (!manifestRecord || !manifestTypeOk) {
   evidence.ok = false;
   evidence.errors.push(`manifest content-type: ${manifestRecord?.type ?? 'no 200 response'}`);
 }
