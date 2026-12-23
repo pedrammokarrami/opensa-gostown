@@ -1,3 +1,10 @@
+/** Per-render-pass profiling snapshot (draw calls, triangles and CPU time of the last render). */
+export interface PassStats {
+  calls: number;
+  ms: number;
+  triangles: number;
+}
+
 /** Live runtime measurement from the last rendered frames (for on-device performance tests). */
 export interface RuntimeStats {
   /** Canvas backing-store size in pixels (CSS size × pixel ratio). */
@@ -13,6 +20,8 @@ export interface RuntimeStats {
   low1Fps: number;
   /** 95th-percentile frame time in milliseconds. */
   p95FrameMs: number;
+  /** Per-pass stats of the post-FX composer (scene, normal, SSAO, god rays, bloom, tone map, SMAA). */
+  passes: Record<string, PassStats>;
   pixelRatio: number;
   points: number;
   textures: number;

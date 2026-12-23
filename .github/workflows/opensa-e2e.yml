@@ -4,7 +4,7 @@ name: e2e
 # Uses the committed viewer fixtures and mocked manifests, so it needs no GTA game files.
 on:
   push:
-    branches: ['fix/gta-sa-opensa-static-base', 'fix/gostown-runtime-acceptance']
+    branches: ['fix/gta-sa-opensa-static-base', 'fix/gostown-runtime-acceptance', 'mission-08-acceptance']
   workflow_dispatch:
 concurrency:
   group: e2e-${{ github.ref }}
@@ -24,6 +24,16 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+      - name: Run the fixture-free unit tests
+        # Game-asset tests need gitignored GTA fixtures; run the unit tests that need no game files.
+        run: >-
+          npx vitest run
+          scripts/game-build/chunk.test.ts
+          packages/loaders/src/asset-fetch-loader/cache-store.test.ts
+          packages/loaders/src/manifest.test.ts
+          packages/game/src/time/game-clock.test.ts
+          packages/game/src/weather/weather-transition.test.ts
+          packages/vfs/src/vfs.test.ts
       - name: Install the Playwright Chromium browser
         run: npx playwright install --with-deps chromium
       - name: Run the Playwright suite

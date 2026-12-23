@@ -3,6 +3,7 @@ import type { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import type { EventBus } from '../events/event-bus';
 import type { GameEvents } from '../events/events.global';
 import type { Config } from '../interfaces/config.interface';
+import type { PassStats } from '../interfaces/runtime-stats.interface';
 
 /**
  * Extension unit for the engine (lighting now; post-processing / shaders later).
@@ -14,6 +15,8 @@ export interface Plugin {
   install(context: PluginContext): Promise<void> | void;
   readonly name: string;
   resize?(width: number, height: number): void;
+  /** Optional per-frame profiling contributed to Game.getRuntimeStats (e.g. post-FX pass costs). */
+  runtimeStats?(): Record<string, PassStats>;
   update?(context: PluginContext): void;
 }
 

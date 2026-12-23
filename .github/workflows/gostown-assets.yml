@@ -7,7 +7,7 @@ name: gostown assets
 # the game files are never uploaded.
 on:
   push:
-    branches: ['fix/gta-sa-opensa-static-base', 'fix/gostown-runtime-acceptance']
+    branches: ['fix/gta-sa-opensa-static-base', 'fix/gostown-runtime-acceptance', 'mission-08-acceptance']
     paths:
       - '.github/workflows/gostown-assets.yml'
       - 'apps/web/src/game-config.tsx'

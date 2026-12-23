@@ -1,4 +1,4 @@
-import type { Mesh } from 'three';
+import type { Mesh, WebGLRenderer } from 'three';
 
 import {
   BlendFunction,
@@ -13,6 +13,8 @@ import {
   ToneMappingEffect,
   ToneMappingMode,
 } from 'postprocessing';
+
+import type { PassStats } from '../interfaces/runtime-stats.interface';
 
 import type { BloomConfig, SkyConfig, SsaoConfig } from '../interfaces/config.interface';
 import type { Plugin, PluginContext, RenderPass, RenderPipeline } from './plugin';
@@ -39,6 +41,7 @@ export class PostFxPlugin implements Plugin {
   private godRays: GodRaysEffect | null = null;
   private godraysPass: EffectPass | null = null;
   private normalPass: NormalPass | null = null;
+  private readonly passStats = new Map<string, PassStats>();
   private pass: null | RenderPass = null;
   private pipeline: null | RenderPipeline = null;
   private present = false;
@@ -73,7 +76,8 @@ export class PostFxPlugin implements Plugin {
     // No MSAA on the composer: a multisampled depth/stencil resolve can't be blitted alongside the
     // god-rays depth texture (GL_INVALID_OPERATION). Antialiasing is done by an SMAAEffect instead.
     const composer = new EffectComposer(context.renderer);
-    composer.addPass(new PpRenderPass(context.scene, context.camera));
+    const scenePass = new PpRenderPass(context.scene, context.camera);
+    composer.addPass(scenePass);
 
     // Ambient occlusion: a scene-normals pass feeds an SSAO effect that multiply-darkens corners/contacts.
     const normalPass = new NormalPass(context.scene, context.camera);
@@ -132,7 +136,16 @@ export class PostFxPlugin implements Plugin {
     composer.addPass(godraysPass);
     composer.addPass(bloomPass);
     composer.addPass(tonePass);
-    composer.addPass(new EffectPass(context.camera, new SMAAEffect()));
+    const smaaPass = new EffectPass(context.camera, new SMAAEffect());
+    composer.addPass(smaaPass);
+
+    this.profilePass('scene', scenePass);
+    this.profilePass('normal', normalPass);
+    this.profilePass('ssao', ssaoPass);
+    this.profilePass('godrays', godraysPass);
+    this.profilePass('bloom', bloomPass);
+    this.profilePass('toneMapping', tonePass);
+    this.profilePass('smaa', smaaPass);
 
     this.composer = composer;
     this.godRays = godRays;
@@ -151,6 +164,15 @@ export class PostFxPlugin implements Plugin {
 
   resize(width: number, height: number): void {
     this.composer?.setSize(width, height);
+  }
+
+  runtimeStats(): Record<string, PassStats> {
+    const stats: Record<string, PassStats> = {};
+    for (const [name, pass] of this.passStats) {
+      stats[name] = pass;
+    }
+
+    return stats;
   }
 
   update(context: PluginContext): void {
@@ -202,5 +224,25 @@ export class PostFxPlugin implements Plugin {
       this.pipeline.removePass(this.pass);
     }
     this.present = enabled;
+  }
+
+  /** Wrap one composer pass to record its last-frame draw calls, triangles and CPU time. */
+  private profilePass(name: string, pass: object): void {
+    const target = pass as unknown as { render: (...args: unknown[]) => unknown };
+    const original = target.render.bind(pass);
+    target.render = (...args: unknown[]): unknown => {
+      const renderer = args[0] as WebGLRenderer;
+      const beforeCalls = renderer.info.render.calls;
+      const beforeTriangles = renderer.info.render.triangles;
+      const start = performance.now();
+      const result = original(...args);
+      this.passStats.set(name, {
+        calls: renderer.info.render.calls - beforeCalls,
+        ms: performance.now() - start,
+        triangles: renderer.info.render.triangles - beforeTriangles,
+      });
+
+      return result;
+    };
   }
 }

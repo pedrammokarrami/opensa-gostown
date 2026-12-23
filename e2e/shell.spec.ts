@@ -11,7 +11,18 @@ const SAN_ANDREAS = 'Run San Andreas [local only]'; // a local game
 
 test.describe('ui shell', () => {
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => localStorage.clear()); // fresh visit: disclaimer not yet accepted
+    await page.addInitScript(() => {
+      localStorage.clear(); // fresh visit: disclaimer not yet accepted
+      // No hosted archives are configured by default; the fetch-game tests supply a test source.
+      localStorage.setItem('opensa.static-url', 'https://static.test.invalid/opensa');
+    });
+  });
+
+  test('the menu disables Gostown until a static base is configured', async ({ page }) => {
+    await page.addInitScript(() => localStorage.clear()); // runs after beforeEach: no static source
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: GOSTOWN })).toBeDisabled();
+    await expect(page.getByText(/publicly hosted Gostown chunks are disabled/i)).toBeVisible();
   });
 
   test('the menu lists the games and external links', async ({ page }) => {

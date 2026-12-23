@@ -238,6 +238,10 @@ export class Game {
     const at = (fraction: number): number => frames[Math.min(count - 1, Math.floor(count * fraction))] ?? 0;
     const p99 = at(0.99);
     const info = this.renderer.info;
+    const passes: RuntimeStats['passes'] = {};
+    for (const plugin of this.plugins) {
+      Object.assign(passes, plugin.runtimeStats?.());
+    }
 
     return {
       canvas: [this.renderer.domElement.width, this.renderer.domElement.height],
@@ -248,6 +252,7 @@ export class Game {
       lines: info.render.lines,
       low1Fps: p99 > 0 ? 1000 / p99 : 0,
       p95FrameMs: at(0.95),
+      passes,
       pixelRatio: this.renderer.getPixelRatio(),
       points: info.render.points,
       textures: info.memory.textures,

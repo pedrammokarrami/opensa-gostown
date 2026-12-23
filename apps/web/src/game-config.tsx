@@ -75,7 +75,7 @@ export const GAME_CONFIG: Record<GameId, GameConfig> = {
     // `VITE_STATIC_URL`; without a hosted base its manifest would 404, so the menu says so instead.
     disable: !hasStaticSource(),
     disabledNote:
-      'Needs the built Gostown archives at VITE_STATIC_URL — the old opensa.cc host closed, so they are not online.',
+      'Needs a licensed static base (VITE_STATIC_URL, ?static= or a saved opensa.static-url); the publicly hosted Gostown chunks are disabled pending the Gostown Team’s written permission.',
     disclaimer: (
       <>
         <p>
@@ -85,8 +85,8 @@ export const GAME_CONFIG: Record<GameId, GameConfig> = {
         <p>Game data is downloaded and cached in your browser (Cache Storage); analytics only count visitors.</p>
         <p>
           Gostown Paradise is © its authors; its EULA requires the Gostown Paradise Team&apos;s permission for copies
-          and distribution. The hosted archives are used for this technical demo and that approval is pending — they are
-          not an open-licensed redistribution.
+          and distribution. The hosted archives are disabled by default pending that approval — they are not an
+          open-licensed redistribution.
         </p>
         <div className="sa-credits">
           <p className="sa-credits__title">The mod</p>

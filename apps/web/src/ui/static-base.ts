@@ -35,6 +35,9 @@ export function staticBase(): string {
   return base.trim().replace(/\/+$/, '');
 }
 
-/** Where the Gostown demo's built archives are hosted by default: the manifest is read from raw (always fresh),
- *  and each chunk in it carries its own jsDelivr CDN url. */
-const DEFAULT_STATIC_URL = 'https://raw.githubusercontent.com/pedrammokarrami/opensa-gostown/assets5/static';
+/**
+ * No hosted game archives are configured by default: the publicly hosted Gostown chunks were disabled
+ * pending the Gostown Paradise Team's written permission. Supply a licensed static base through
+ * `VITE_STATIC_URL`, `?static=` or a saved `opensa.static-url` to enable a fetch game.
+ */
+const DEFAULT_STATIC_URL = '';
