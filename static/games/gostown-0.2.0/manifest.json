@@ -1,0 +1,215 @@
+{
+  "chunks": {
+    "data": [
+      {
+        "bytes": 190978,
+        "cached": false,
+        "entries": 67,
+        "file": "data-ba4be531f30e.zip",
+        "hash": "ba4be531f30e",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-0/static/games/gostown-0.2.0/data-ba4be531f30e.zip"
+      }
+    ],
+    "models": [
+      {
+        "bytes": 5764776,
+        "cached": true,
+        "entries": 153,
+        "file": "models-c42c6256663b.zip",
+        "hash": "c42c6256663b",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-0/static/games/gostown-0.2.0/models-c42c6256663b.zip"
+      },
+      {
+        "bytes": 4464981,
+        "cached": true,
+        "entries": 148,
+        "file": "models-05b5cab2a757.zip",
+        "hash": "05b5cab2a757",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-0/static/games/gostown-0.2.0/models-05b5cab2a757.zip"
+      },
+      {
+        "bytes": 5611001,
+        "cached": true,
+        "entries": 145,
+        "file": "models-b868a25a518f.zip",
+        "hash": "b868a25a518f",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-0/static/games/gostown-0.2.0/models-b868a25a518f.zip"
+      },
+      {
+        "bytes": 4956500,
+        "cached": true,
+        "entries": 158,
+        "file": "models-2b0e67dab111.zip",
+        "hash": "2b0e67dab111",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-0/static/games/gostown-0.2.0/models-2b0e67dab111.zip"
+      },
+      {
+        "bytes": 4458463,
+        "cached": true,
+        "entries": 155,
+        "file": "models-48d907bdc380.zip",
+        "hash": "48d907bdc380",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-0/static/games/gostown-0.2.0/models-48d907bdc380.zip"
+      },
+      {
+        "bytes": 4459920,
+        "cached": true,
+        "entries": 140,
+        "file": "models-5f12dcde7d95.zip",
+        "hash": "5f12dcde7d95",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-0/static/games/gostown-0.2.0/models-5f12dcde7d95.zip"
+      },
+      {
+        "bytes": 5881004,
+        "cached": true,
+        "entries": 158,
+        "file": "models-cc750368e585.zip",
+        "hash": "cc750368e585",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-0/static/games/gostown-0.2.0/models-cc750368e585.zip"
+      },
+      {
+        "bytes": 5016826,
+        "cached": true,
+        "entries": 158,
+        "file": "models-58d76fbb6fd1.zip",
+        "hash": "58d76fbb6fd1",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-0/static/games/gostown-0.2.0/models-58d76fbb6fd1.zip"
+      }
+    ],
+    "others": [
+      {
+        "bytes": 25487765,
+        "cached": true,
+        "entries": 1,
+        "file": "others-984c08942057.zip",
+        "hash": "984c08942057",
+        "parts": [
+          {
+            "bytes": 15728640,
+            "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-1/static/games/gostown-0.2.0/others-984c08942057.zip.part0"
+          },
+          {
+            "bytes": 9759125,
+            "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-1/static/games/gostown-0.2.0/others-984c08942057.zip.part1"
+          }
+        ]
+      },
+      {
+        "bytes": 5614001,
+        "cached": true,
+        "entries": 126,
+        "file": "others-42cb57879008.zip",
+        "hash": "42cb57879008",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-1/static/games/gostown-0.2.0/others-42cb57879008.zip"
+      },
+      {
+        "bytes": 4556773,
+        "cached": true,
+        "entries": 108,
+        "file": "others-9fceaf8780b4.zip",
+        "hash": "9fceaf8780b4",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-1/static/games/gostown-0.2.0/others-9fceaf8780b4.zip"
+      }
+    ],
+    "textures": [
+      {
+        "bytes": 1894826,
+        "cached": true,
+        "entries": 4,
+        "file": "textures-5f28ee3a0b05.zip",
+        "hash": "5f28ee3a0b05",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-1/static/games/gostown-0.2.0/textures-5f28ee3a0b05.zip"
+      },
+      {
+        "bytes": 4161674,
+        "cached": true,
+        "entries": 9,
+        "file": "textures-ec284d86f531.zip",
+        "hash": "ec284d86f531",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-1/static/games/gostown-0.2.0/textures-ec284d86f531.zip"
+      },
+      {
+        "bytes": 14029768,
+        "cached": true,
+        "entries": 5,
+        "file": "textures-68eba21d573b.zip",
+        "hash": "68eba21d573b",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-2/static/games/gostown-0.2.0/textures-68eba21d573b.zip"
+      },
+      {
+        "bytes": 3091184,
+        "cached": true,
+        "entries": 7,
+        "file": "textures-62f7e2c8ced1.zip",
+        "hash": "62f7e2c8ced1",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-2/static/games/gostown-0.2.0/textures-62f7e2c8ced1.zip"
+      },
+      {
+        "bytes": 8103484,
+        "cached": true,
+        "entries": 9,
+        "file": "textures-5060440c68ca.zip",
+        "hash": "5060440c68ca",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-2/static/games/gostown-0.2.0/textures-5060440c68ca.zip"
+      },
+      {
+        "bytes": 3291982,
+        "cached": true,
+        "entries": 8,
+        "file": "textures-511f3499d76e.zip",
+        "hash": "511f3499d76e",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-2/static/games/gostown-0.2.0/textures-511f3499d76e.zip"
+      },
+      {
+        "bytes": 9378326,
+        "cached": true,
+        "entries": 5,
+        "file": "textures-a192f33c81fd.zip",
+        "hash": "a192f33c81fd",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-2/static/games/gostown-0.2.0/textures-a192f33c81fd.zip"
+      },
+      {
+        "bytes": 2060932,
+        "cached": true,
+        "entries": 6,
+        "file": "textures-1be31089d9b3.zip",
+        "hash": "1be31089d9b3",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-2/static/games/gostown-0.2.0/textures-1be31089d9b3.zip"
+      },
+      {
+        "bytes": 17825462,
+        "cached": true,
+        "entries": 12,
+        "file": "textures-0a3e7eaa27c8.zip",
+        "hash": "0a3e7eaa27c8",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-3/static/games/gostown-0.2.0/textures-0a3e7eaa27c8.zip"
+      },
+      {
+        "bytes": 8829566,
+        "cached": true,
+        "entries": 14,
+        "file": "textures-327db36c85fe.zip",
+        "hash": "327db36c85fe",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-3/static/games/gostown-0.2.0/textures-327db36c85fe.zip"
+      },
+      {
+        "bytes": 4810896,
+        "cached": true,
+        "entries": 7,
+        "file": "textures-fa152cd24a5c.zip",
+        "hash": "fa152cd24a5c",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-3/static/games/gostown-0.2.0/textures-fa152cd24a5c.zip"
+      },
+      {
+        "bytes": 3691250,
+        "cached": true,
+        "entries": 7,
+        "file": "textures-2213b204cbd5.zip",
+        "hash": "2213b204cbd5",
+        "url": "https://cdn.jsdelivr.net/gh/pedrammokarrami/opensa-gostown@assets5-51338749096-3/static/games/gostown-0.2.0/textures-2213b204cbd5.zip"
+      }
+    ]
+  },
+  "game": "gostown",
+  "version": "gostown-0.2.0"
+}
