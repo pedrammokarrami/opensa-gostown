@@ -17,6 +17,7 @@ import { buildAnimatedClump } from '../three/build-animated-clump';
 import { buildClumpEscalators, buildClumpLights, buildClumpParticles, buildClumpParts } from '../three/build-clump';
 import { buildEscalatorSteps } from '../three/build-escalator';
 import { buildRoadsignParts, getRoadsignFont } from '../three/build-roadsign';
+import { GLOW_LAYER } from '../three/corona';
 import { applyWorldWindowGlow } from '../three/world-material';
 
 /**
@@ -34,6 +35,8 @@ export interface BuildRegionOptions {
   /** Game-layer mod hook (plan 039): called once per built part, AFTER the vanilla treatment, so a
    *  mod (e.g. vegetation wind) can patch the part's material based on its object def. */
   decoratePart?: (def: IdeObjectDef, part: RenderPart) => void;
+  /** LOD cells are far beyond SSAO's world distance (300 m): keep them out of the normal prepass. */
+  lod?: boolean;
 }
 
 /** Per-mesh data for click-inspect / describe. */
@@ -146,6 +149,11 @@ export function buildInstancedMeshes(
       mesh.instanceMatrix.needsUpdate = true;
       mesh.computeBoundingSphere();
       mesh.userData.region = group;
+      if (options.lod) {
+        // LOD cells sit beyond SSAO's 300 m world threshold — skip them in the normal prepass (GLOW_LAYER is
+        // hidden there), so SSAO's second scene render does not redraw the distant LOD ring.
+        mesh.layers.set(GLOW_LAYER);
+      }
       if (group.def.time) {
         mesh.userData.timed = group.def.time; // { on, off } hour window — gated by TimedObjectSystem
         mesh.visible = false; // hidden until the system applies the current hour (avoids a wrong-time flash)

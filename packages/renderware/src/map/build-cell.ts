@@ -41,7 +41,7 @@ export function buildCell(
     return [];
   }
   const groups = [...cellGroups(defs, cell, lod).values()];
-  const instancedMeshes = buildInstancedMeshes(archive, groups, options);
+  const instancedMeshes = buildInstancedMeshes(archive, groups, { ...options, lod });
   const objects: Object3D[] = [...instancedMeshes];
   // Breakable props (plan 045): register the cell's smashable instances (HD only — props are
   // near-field and have no LOD collision/break). Registration is keyed by placement, so the cached

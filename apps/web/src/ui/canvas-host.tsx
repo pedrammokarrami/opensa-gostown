@@ -87,6 +87,7 @@ import { DebugOverlay } from './debug/debug-overlay';
 import { Hud } from './hud/hud';
 import { loadFonts } from './hud/load-fonts';
 import { Overlay } from './hud/overlay';
+import { collectRuntimeDiagnostics } from './runtime-diagnostics';
 import { staticBase } from './static-base';
 
 // Build-time VITE_STATIC_URL, overridable with `?static=` / the saved `opensa.static-url`.
@@ -209,13 +210,29 @@ export function CanvasHost({ fs, gameId, onWorldReady, paused = false }: CanvasH
     };
   }, [fs, gameId, onWorldReady]);
 
-  // Pause/resume the game (frozen physics + control + clock) when the shell shows the pause menu.
+  // Freeze the game (physics + control + clock) while the pause menu is up.
   useEffect(() => {
     game?.setGameState(paused ? 'pause' : 'play');
     if (paused && document.pointerLockElement) {
       document.exitPointerLock(); // free the cursor for the pause menu
     }
   }, [game, paused]);
+
+  // On-device diagnostics hook (Safari Web Inspector / Chrome remote debugging):
+  // `await window.__opensaDiagnostics()` returns FPS, frame-time percentiles, draw calls, resources,
+  // device/GPU info, Cache Storage counts and the saved session.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!game || !canvas) {
+      return;
+    }
+    const target = window as Window & { __opensaDiagnostics?: () => Promise<unknown> };
+    target.__opensaDiagnostics = () => collectRuntimeDiagnostics(game, canvas);
+
+    return (): void => {
+      delete target.__opensaDiagnostics;
+    };
+  }, [game]);
 
   // Track mouse capture (pointer lock) — the look uses movementX/Y, continuous + cursor-hidden while locked.
   useEffect(() => {

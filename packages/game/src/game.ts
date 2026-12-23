@@ -46,6 +46,7 @@ import {
   type WaterConfig,
   type WorldLightConfig,
 } from './interfaces/config.interface';
+import { type RuntimeStats } from './interfaces/runtime-stats.interface';
 import { type RegionRequest, type Vec3, type WorldAdapter } from './interfaces/world-adapter.interface';
 import { type WorldMod } from './mods/mod.interface';
 import { type Plugin, type PluginContext, type RenderPipeline } from './plugins/plugin';
@@ -56,6 +57,8 @@ import { inHourWindow } from './time/hour-window';
 import { type WeatherBlend, WeatherTransition } from './weather/weather-transition';
 
 const FIXED_STEP = 1 / 60;
+/** Frames kept for the rolling FPS / frame-time stats (~12 s at 20 FPS). */
+const FRAME_WINDOW = 240;
 /** Engine default weather before a world is loaded (loadGame seeds the real one). */
 const DEFAULT_WEATHER = 0;
 
@@ -94,8 +97,10 @@ export class Game {
   private readonly entityRoot = new Group();
   /** Debug wireframe view (Map → Show Faces): scene-wide wireframe override to inspect the mesh. Lazy. */
   private faceMaterial: MeshBasicMaterial | null = null;
+  private readonly frameTimes: number[] = [];
   private readonly gameClock = new GameClock();
   private input!: CombinedInput;
+  private lastFrameAt = 0;
   private lastRequest: null | RegionRequest = null;
   private readonly logger: Logger;
   /** Debug normals view (plan: Map → Show Normals): scene-wide MeshNormalMaterial override, rendered
@@ -223,6 +228,32 @@ export class Game {
   /** Shared diagnostics logger; pass to systems so they can emit gated `'log'` events. */
   getLogger(): Logger {
     return this.logger;
+  }
+
+  /** Rolling FPS / frame-time distribution + the renderer's draw-call, triangle and resource counts. */
+  getRuntimeStats(): RuntimeStats {
+    const frames = [...this.frameTimes].sort((a, b) => a - b);
+    const count = frames.length;
+    const mean = count > 0 ? frames.reduce((sum, ms) => sum + ms, 0) / count : 0;
+    const at = (fraction: number): number => frames[Math.min(count - 1, Math.floor(count * fraction))] ?? 0;
+    const p99 = at(0.99);
+    const info = this.renderer.info;
+
+    return {
+      canvas: [this.renderer.domElement.width, this.renderer.domElement.height],
+      drawCalls: info.render.calls,
+      fps: mean > 0 ? 1000 / mean : 0,
+      frameCount: count,
+      geometries: info.memory.geometries,
+      lines: info.render.lines,
+      low1Fps: p99 > 0 ? 1000 / p99 : 0,
+      p95FrameMs: at(0.95),
+      pixelRatio: this.renderer.getPixelRatio(),
+      points: info.render.points,
+      textures: info.memory.textures,
+      triangles: info.render.triangles,
+      worstFrameMs: frames[count - 1] ?? 0,
+    };
   }
 
   /** The scene root (read-only handle; e.g. for debug helpers that need world space, not a Z-up root). */
@@ -667,6 +698,16 @@ export class Game {
     }
     this.started = true;
     this.renderer.setAnimationLoop((now) => {
+      const frameMs = this.lastFrameAt > 0 ? now - this.lastFrameAt : 0;
+      this.lastFrameAt = now;
+      if (frameMs >= 1000) {
+        this.frameTimes.length = 0; // background-tab pause — don't pollute the rolling window
+      } else if (frameMs > 0) {
+        this.frameTimes.push(frameMs);
+        if (this.frameTimes.length > FRAME_WINDOW) {
+          this.frameTimes.shift();
+        }
+      }
       const delta = this.clock.tick(now);
       this.accumulator += delta;
       while (this.accumulator >= FIXED_STEP) {
@@ -685,6 +726,7 @@ export class Game {
           plugin.update?.(this.context);
         }
       }
+      this.renderer.info.reset(); // whole-frame totals across render + normal + post-FX passes
       if (this.showNormalsMode || this.showFacesMode) {
         // Debug override (normals / wireframe): skip the post-FX pipeline and draw the scene straight to screen.
         this.renderer.setRenderTarget(null);

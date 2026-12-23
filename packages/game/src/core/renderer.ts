@@ -9,6 +9,8 @@ export interface RenderContext {
 /** Create the renderer/scene/camera the engine owns, bound to a canvas element. */
 export function createRenderContext(canvas: HTMLCanvasElement): RenderContext {
   const renderer = new WebGLRenderer({ antialias: true, canvas });
+  // Count every pass in a frame (the post-FX composer renders many passes; auto-reset would keep only the last).
+  renderer.info.autoReset = false;
   // Phones report DPR 2–3; rendering full DPR with post-FX is fill-rate bound, so cap coarse-pointer devices
   // lower while keeping the desktop look unchanged.
   const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
