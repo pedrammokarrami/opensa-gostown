@@ -16,7 +16,6 @@ import {
 
 import type { BloomConfig, SkyConfig, SsaoConfig } from '../interfaces/config.interface';
 import type { PassStats } from '../interfaces/runtime-stats.interface';
-
 import type { Plugin, PluginContext, RenderPass, RenderPipeline } from './plugin';
 
 /** Bloom blur radius (mipmap blur) and luminance smoothing — fixed; intensity/threshold are config. */
