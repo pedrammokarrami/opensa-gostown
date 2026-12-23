@@ -14,9 +14,9 @@ import {
   ToneMappingMode,
 } from 'postprocessing';
 
+import type { BloomConfig, SkyConfig, SsaoConfig } from '../interfaces/config.interface';
 import type { PassStats } from '../interfaces/runtime-stats.interface';
 
-import type { BloomConfig, SkyConfig, SsaoConfig } from '../interfaces/config.interface';
 import type { Plugin, PluginContext, RenderPass, RenderPipeline } from './plugin';
 
 /** Bloom blur radius (mipmap blur) and luminance smoothing — fixed; intensity/threshold are config. */
@@ -41,8 +41,8 @@ export class PostFxPlugin implements Plugin {
   private godRays: GodRaysEffect | null = null;
   private godraysPass: EffectPass | null = null;
   private normalPass: NormalPass | null = null;
-  private readonly passStats = new Map<string, PassStats>();
   private pass: null | RenderPass = null;
+  private readonly passStats = new Map<string, PassStats>();
   private pipeline: null | RenderPipeline = null;
   private present = false;
   private ssao: null | SSAOEffect = null;

@@ -17,9 +17,9 @@ export interface RuntimeDiagnostics extends ReturnType<Game['getRuntimeStats']> 
     viewport: [number, number];
   };
   memoryEstimate: {
+    geometryMb: number;
     /** Method + caveat: WebGL exposes no GPU-memory total, so this sums the loaded CPU-side buffers. */
     note: string;
-    geometryMb: number;
     textureMb: number;
     totalMb: number;
   };
@@ -131,9 +131,9 @@ function sceneBufferBytes(game: Game): { geometryBytes: number; textureBytes: nu
   let geometryBytes = 0;
   for (const geometry of geometries) {
     for (const attribute of Object.values(geometry.attributes)) {
-      geometryBytes += count(attribute.array as ArrayBufferView);
+      geometryBytes += count(attribute.array);
     }
-    geometryBytes += count(geometry.index?.array as ArrayBufferView | undefined);
+    geometryBytes += count(geometry.index?.array);
   }
   let textureBytes = 0;
   for (const texture of textures) {
