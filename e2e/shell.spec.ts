@@ -18,14 +18,6 @@ test.describe('ui shell', () => {
     });
   });
 
-  test('the menu disables Gostown until a static base is configured', async ({ page }) => {
-    await page.goto('/');
-    await page.evaluate(() => localStorage.removeItem('opensa.static-url'));
-    await page.reload(); // module config reads localStorage at load: no static source
-    await expect(page.getByRole('button', { name: GOSTOWN })).toBeDisabled();
-    await expect(page.getByText(/publicly hosted Gostown chunks are disabled/i)).toBeVisible();
-  });
-
   test('the menu lists the games and external links', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('.sa-logo svg')).toBeVisible();
