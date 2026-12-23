@@ -227,7 +227,7 @@ export function CanvasHost({ fs, gameId, onWorldReady, paused = false }: CanvasH
       return;
     }
     const target = window as Window & { __opensaDiagnostics?: () => Promise<unknown> };
-    target.__opensaDiagnostics = () => collectRuntimeDiagnostics(game, canvas);
+    target.__opensaDiagnostics = (): Promise<unknown> => collectRuntimeDiagnostics(game, canvas);
 
     return (): void => {
       delete target.__opensaDiagnostics;

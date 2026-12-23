@@ -1,13 +1,5 @@
 import type { Game } from '@opensa/game';
 
-interface MemoryPerformance extends Performance {
-  memory?: { jsHeapSizeLimit: number; totalJSHeapSize: number; usedJSHeapSize: number };
-}
-
-interface NavigatorDeviceMemory extends Navigator {
-  deviceMemory?: number;
-}
-
 export interface RuntimeDiagnostics extends ReturnType<Game['getRuntimeStats']> {
   at: string;
   cache: Record<string, number>;
@@ -30,6 +22,14 @@ export interface RuntimeDiagnostics extends ReturnType<Game['getRuntimeStats']> 
     savedAt: number;
     weather: number;
   };
+}
+
+interface MemoryPerformance extends Performance {
+  memory?: { jsHeapSizeLimit: number; totalJSHeapSize: number; usedJSHeapSize: number };
+}
+
+interface NavigatorDeviceMemory extends Navigator {
+  deviceMemory?: number;
 }
 
 /** Live runtime + device snapshot for on-device acceptance (exposed on `window.__opensaDiagnostics`). */
